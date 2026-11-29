@@ -882,3 +882,12 @@ Migration 023 دو جدول pos_sms_marketing_campaigns و pos_sms_marketing_cam
 - مجوز `storefront.manage` در migration 003 تعریف و به نقش‌های پایه متصل است. امضای `Request::header/json/attribute` و `Response::success` با controller هم‌خوان است؛ exportها و props کنترل‌های UI با `shared/ui/index.ts`, `form-controls.tsx` و `primitives.tsx` تطبیق داده شد.
 - commits: `2a8564c0918f253bccdfab0d5b9f43f8450ba643`, `8a9b1d3c115e3aa411676d77f64459df5e6e7cc0`.
 - محدودیت اعتبارسنجی: workflowهای backend/database/frontend در repo فقط `workflow_dispatch` دارند و از این محیط امکان dispatch در دسترس نبود. PHP lint، typecheck، build و اجرای واقعی migration هنوز انجام نشده‌اند؛ هیچ PASS یا پایان فاز اعلام نمی‌شود.
+
+
+## فروشگاه عمومی — مرحله resolver و کاتالوگ — 2026-11-29
+- کلاس `v3/backend/src/Storefront/PublicStorefrontController.php` اضافه شد. مسیر عمومی `GET /api/v1/storefront/catalog` در `v3/backend/public/index.php` ثبت شد و بدون session کار می‌کند.
+- resolver فقط از Host درخواست، دامنه دقیق ثبت‌شده، `domain_verified_at IS NOT NULL` و `is_enabled = 1` استفاده می‌کند؛ business و branch از جدول storefront و branch فعال استخراج می‌شوند. هیچ business_id یا branch_id از payload/query پذیرفته نمی‌شود.
+- خروجی فعلی فقط دسته‌های فعال و محصولات فعال/آرشیونشده را برمی‌گرداند؛ SKU حذف شده و سقف محصولات 500 است. این یک کاتالوگ اولیه است و هنوز تصویر عمومی، variant/add-onهای قابل سفارش، ساعات کاری، موجودی/قابلیت سفارش و checkout را پوشش نمی‌دهد.
+- این endpoint تا وقتی رکورد فروشگاه از مسیر امن عملیاتی فعال نشود، به‌صورت پیش‌فرض 404 می‌دهد؛ migration مقدار `is_enabled=0` می‌گذارد. DNS verification به‌تنهایی نباید معادل TLS یا انتشار عمومی تلقی شود.
+- commit: `dcbc8e9b714a5eba4b79ebf24607cd64385019ee`; route wiring commit: `245c7f895c21af240e4d28cf33da5d0147e67cfe`.
+- اعتبارسنجی PHP/DB/HTTP هنوز اجرا نشده؛ GitHub connector فعلی endpoint اجرای workflow را ارائه نمی‌کند و workflowهای موجود دستی هستند.
