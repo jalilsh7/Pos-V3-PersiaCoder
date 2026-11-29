@@ -69,29 +69,51 @@ final readonly class StorefrontSettingsService
         $token = bin2hex(random_bytes(24));
         $tokenHash = hash('sha256', $token);
         try {
-            $statement = $this->connection->prepare(
-                'INSERT INTO pos_storefronts
-                    (business_id, branch_id, custom_domain, domain_verification_token_hash,
-                     domain_verification_requested_at, domain_verified_at, is_enabled)
-                 VALUES (:business_id, :branch_id, :domain, :token_hash, UTC_TIMESTAMP(3), NULL, 0)
-                 ON DUPLICATE KEY UPDATE
-                    branch_id = VALUES(branch_id),
-                    custom_domain = VALUES(custom_domain),
-                    domain_verification_token_hash = VALUES(domain_verification_token_hash),
-                    domain_verification_requested_at = UTC_TIMESTAMP(3),
-                    domain_verified_at = NULL,
-                    is_enabled = 0'
+            $this->connection->beginTransaction();
+            $existing = $this->connection->prepare(
+                'SELECT id FROM pos_storefronts WHERE business_id = :business_id LIMIT 1 FOR UPDATE'
             );
-            $statement->execute([
-                'business_id' => $scope->businessId,
-                'branch_id' => (int) $branchId,
-                'domain' => $domain,
-                'token_hash' => $tokenHash,
-            ]);
+            $existing->execute(['business_id' => $scope->businessId]);
+            $existingId = $existing->fetchColumn();
+            if ($existingId !== false) {
+                $statement = $this->connection->prepare(
+                    'UPDATE pos_storefronts
+                     SET branch_id = :branch_id, custom_domain = :domain,
+                         domain_verification_token_hash = :token_hash,
+                         domain_verification_requested_at = UTC_TIMESTAMP(3),
+                         domain_verified_at = NULL, is_enabled = 0
+                     WHERE id = :id AND business_id = :business_id'
+                );
+                $statement->execute([
+                    'branch_id' => (int) $branchId,
+                    'domain' => $domain,
+                    'token_hash' => $tokenHash,
+                    'id' => (int) $existingId,
+                    'business_id' => $scope->businessId,
+                ]);
+            } else {
+                $statement = $this->connection->prepare(
+                    'INSERT INTO pos_storefronts
+                        (business_id, branch_id, custom_domain, domain_verification_token_hash,
+                         domain_verification_requested_at, domain_verified_at, is_enabled)
+                     VALUES (:business_id, :branch_id, :domain, :token_hash, UTC_TIMESTAMP(3), NULL, 0)'
+                );
+                $statement->execute([
+                    'business_id' => $scope->businessId,
+                    'branch_id' => (int) $branchId,
+                    'domain' => $domain,
+                    'token_hash' => $tokenHash,
+                ]);
+            }
+            $this->connection->commit();
         } catch (PDOException $exception) {
+            if ($this->connection->inTransaction()) $this->connection->rollBack();
             if ((string) $exception->getCode() === '23000') {
                 throw new HttpException(409, 'storefront_domain_in_use', 'این دامنه قبلاً برای فروشگاه دیگری ثبت شده است.');
             }
+            throw $exception;
+        } catch (\\Throwable $exception) {
+            if ($this->connection->inTransaction()) $this->connection->rollBack();
             throw $exception;
         }
 
