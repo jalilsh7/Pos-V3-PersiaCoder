@@ -1,13 +1,13 @@
 <?php
 declare(strict_types=1);
 
-namespace PersiaCoder\\PosV3\\Storefront;
+namespace PersiaCoder\PosV3\Storefront;
 
 use PDO;
-use PersiaCoder\\PosV3\\Http\\HttpException;
-use PersiaCoder\\PosV3\\Http\\Request;
-use PersiaCoder\\PosV3\\Http\\Response;
-use PersiaCoder\\PosV3\\Infrastructure\\Storage\\PrivateMediaStorage;
+use PersiaCoder\PosV3\Http\HttpException;
+use PersiaCoder\PosV3\Http\Request;
+use PersiaCoder\PosV3\Http\Response;
+use PersiaCoder\PosV3\Infrastructure\Storage\PrivateMediaStorage;
 
 /**
  * Public read-only storefront entry point.
