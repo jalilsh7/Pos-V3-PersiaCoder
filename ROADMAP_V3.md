@@ -1,5 +1,26 @@
 # نقشه راه جامع POS V3 — Commercial Edition
 
+## به‌روزرسانی اجرایی — 2026-11-29 (پس از بسته STOREFRONT-CATALOG-01)
+
+این بخش آخرین وضعیت storefront را ثبت می‌کند و بر وضعیت قدیمی‌تر همین فایل مقدم است.
+
+| جزء | وضعیت فعلی | شواهد / مانده |
+|---|---|---|
+| اتصال دامنه اختصاصی به شعبه ثابت | پیاده‌سازی کد | migration 026، تنظیمات، DNS TXT challenge؛ TLS و enablement امن باقی است |
+| Public catalog API | پیاده‌سازی کد | Host-based tenant/branch resolution؛ دسته، محصول، variant و option group؛ تست runtime لازم است |
+| Public media API | پیاده‌سازی کد | media UUID و attachment به entity فعال در همان tenant؛ فایل از private storage؛ PHP lint و تست جداسازی tenant لازم است |
+| Public catalog frontend | پیاده‌سازی کد اولیه | صفحه responsive و تصاویر/قیمت/تنوع؛ صرفاً نمایش منو، checkout وجود ندارد |
+| Availability | طراحی/بررسی | recipe fallback variant→product روشن است؛ محصول بدون recipe untracked است؛ option stock effects کامل نیست |
+| Cart / checkout / guest identity | در انتظار | API عمومی ثبت سفارش و UI checkout وجود ندارد |
+| ساعات کاری و fulfillment policy | در انتظار | schema/service/route قابل اعمال در Backend لازم است |
+| پرداخت آنلاین و tracking امن | در انتظار | provider، callback verification، token رهگیری و reconciliation لازم است |
+
+**تست‌ها:** در این بسته تست اجرایی PHP/TypeScript/build/DB و HTTP انجام نشده است. Workflowهای مخزن فقط workflow_dispatch هستند و ابزار فعلی امکان dispatch دستی ندارد؛ بنابراین CI جدیدی ادعا نمی‌شود.
+
+**گام بعدی:** اتصال storefront به چرخه مشترک سفارش فقط پس از تکمیل قرارداد availability و اعتبارسنجی سمت سرور قیمت/گزینه‌ها و idempotency؛ سپس ساعات کاری، fulfillment و checkout.
+
+---
+
 - برای جلوگیری از اجرای کامل CI بعد از هر commit و حفظ سرعت توسعه، هر سه workflow اعتبارسنجی V3 اکنون فقط با workflow_dispatch اجرا می‌شوند؛ در پایان هر فاز، هر سه workflow به‌صورت دستی اجرا و نتایج ثبت می‌شوند.
 > **قاعده اجرایی مصوب مالک — 2026-11-20:** توسعه در هر فاز به‌صورت دسته‌ای انجام می‌شود. تست جامع همان فاز در انتهای فاز و پیش از بستن آن اجرا می‌شود؛ تست کامل پس از هر تغییر کوچک اجرا نخواهد شد. در طول فاز فقط بررسی‌های ضروری و غیرمزاحم برای جلوگیری از خطای آشکار یا تخریب داده انجام می‌شود. اگر تست پایان فاز شکست بخورد، فاز باز می‌ماند و اصلاحات و اجرای مجدد تست‌های همان فاز انجام می‌شود. تست فاز 13 جایگزین دروازه پذیرش هر فاز نیست؛ فاز 13 آزمون جامع بین‌ماژولی و غیرعملکردی کل محصول است.
 
