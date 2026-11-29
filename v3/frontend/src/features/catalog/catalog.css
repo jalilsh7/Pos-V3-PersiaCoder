@@ -103,3 +103,18 @@
 .recipe-line-editor{display:grid;grid-template-columns:minmax(140px,1.5fr) minmax(80px,.7fr) minmax(110px,1fr) minmax(90px,.7fr) auto;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--ui-border,#e5e7eb)}
 .recipe-policy-note{margin:0;padding:10px 12px;border-radius:8px;background:var(--surface-subtle,#f8fafc)}
 @media(max-width:760px){.recipe-line-editor{grid-template-columns:1fr 1fr}.recipe-line-editor>*:first-child{grid-column:1/-1}.recipe-version-lines>div{grid-template-columns:1fr auto}.recipe-version-lines small{grid-column:1/-1}}
+
+.catalog-option-stock-item{display:grid;gap:8px;padding:7px 0;border-bottom:1px dashed var(--pc-line)}
+.option-stock-editor{display:grid;gap:8px;padding:9px 10px;margin:0 0 4px 10px;border:1px solid var(--pc-line);border-radius:9px;background:var(--pc-surface,var(--surface-subtle,transparent))}
+.option-stock-heading{display:grid;gap:3px}
+.option-stock-heading strong{font-size:10px;color:var(--pc-ink)}
+.option-stock-heading small,.option-stock-name small,.option-stock-success,.option-stock-error{font-size:9px;color:var(--pc-muted)}
+.option-stock-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,.7fr) minmax(80px,.5fr) 28px;gap:7px;align-items:end}
+.option-stock-name{display:grid;gap:3px;min-width:0}
+.option-stock-name b{font-size:10px;color:var(--pc-ink)}
+.option-stock-remove{height:34px;border:1px solid var(--pc-line);border-radius:7px;background:transparent;color:var(--pc-muted)}
+.option-stock-add{max-width:420px}
+.option-stock-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.option-stock-success{color:var(--pc-brand)}
+.option-stock-error{color:var(--pc-danger,#b42318)}
+@media(max-width:620px){.option-stock-row{grid-template-columns:1fr 1fr}.option-stock-name{grid-column:1/-1}.option-stock-remove{justify-self:end}}
