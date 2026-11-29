@@ -2060,3 +2060,17 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 
 - [x] رفع wiring constructor در public storefront controller و پاس‌دادن application key از bootstrap.
 - [x] هم‌ترازسازی سقف نام snapshot مهمان با schema و تقویت contract guard.
+
+
+### Guest checkout route (disabled by default) — 2026-11-29
+- [x] ثبت snapshot نام/تلفن برای مهمان و صدور tracking token.
+- [x] route رهگیری امن با token header، Host/branch scope و rate limit.
+- [x] route ثبت سفارش عمومی با HTTPS، Same-Origin، rate limit و OrderService مشترک.
+- [x] migration 030: کلید `checkout_enabled` با default صفر؛ تا تکمیل سیاست‌های سفارش روشن نمی‌شود.
+- [x] static contract guard برای guest checkout به backend workflow اضافه شد.
+- [ ] تکمیل policy ساعت کاری و تعطیلات بر اساس timezone شعبه.
+- [ ] availability محافظه‌کارانه با سیاست مشخص برای محصول بدون recipe و اثر inventory افزودنی‌ها.
+- [ ] رزرو موجودی اتمیک و آزادسازی در cancel/reject/timeout.
+- [ ] پرداخت آنلاین: ساخت payment intent، callback امضاشده، verify server-to-server و idempotent settlement.
+- [ ] فعال‌سازی کنترل‌شده checkout فقط پس از تکمیل موارد بالا و تست runtime.
+- وضعیت: route ثبت سفارش در کد وجود دارد ولی با `checkout_enabled=0` مسدود است؛ هنوز برای سفارش واقعی قابل استفاده نیست.
