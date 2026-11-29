@@ -925,3 +925,5 @@ Migration 023 دو جدول pos_sms_marketing_campaigns و pos_sms_marketing_cam
 - Commitهای این بسته: `9a2e1fce7188b66b4cd6b046301f262bf577f64`, `1352c4535c0265c587481044f2acc69dc6dcb525`, `b33f4e3db9987e0ac3869fe47efc0303425a7759`, `3aad69f776a99eadb0cfbe2d1036fe82b8f148aa`, `112b433129aa8201a8967854a63c397db21b1525`, `6d9c9cd882d2408b8755a6c767a00489fa5b28d6`.
 - تست TypeScript/build، PHP lint، migration runtime و HTTP tenant-isolation در این محیط اجرا نشده‌اند؛ هیچ PASS جدیدی ثبت نمی‌شود.
 - گام بعد: بازبینی typecheck/ساختار UI با CI قابل اجرا، سپس طراحی امن availability و checkout مشترک با OrderService، snapshot قیمت/گزینه‌ها، idempotency، policy ساعات کاری و رزرو/لغو موجودی.
+
+- اصلاح تکمیلی فیلتر دسته‌های تو‌در‌تو در منوی عمومی: commit `7409504be3e0867253c68bfee0fb31cb3abb8022`.
