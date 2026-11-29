@@ -2,6 +2,8 @@
 declare(strict_types=1);
 
 use Closure;
+use PersiaCoder\PosV3\Storefront\BusinessHoursController;
+use PersiaCoder\PosV3\Storefront\BusinessHoursService;
 use PersiaCoder\PosV3\Catalog\CatalogController;
 use PersiaCoder\PosV3\Catalog\CatalogService;
 use PersiaCoder\PosV3\Media\MediaController;
@@ -569,6 +571,7 @@ try {
                     $configuration->applicationKey,
                     new PermissionService(new PermissionRepository($getConnection())),
                 ),
+                new BusinessHoursService($getConnection()),
                 $configuration->applicationKey,
             );
         }
