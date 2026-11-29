@@ -1589,3 +1589,13 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - `public/index.php` اکنون application key را به controller می‌دهد؛ بدون آن constructor جدید با تعداد آرگومان اشتباه ساخته می‌شد.
 - `GuestOrderAccessService` نام را به حداکثر ۱۶۰ کاراکتر Unicode و ۶۴۰ بایت محدود می‌کند تا با ستون migration 029 منطبق باشد.
 - Contract guard موارد wiring و newline خراب را پوشش می‌دهد. اجرای آن هنوز تأیید نشده.
+
+
+## Public guest checkout route (hard-disabled by default) — 2026-11-29
+- Added `PublicStorefrontOrderController` and `POST /api/v1/storefront/orders`. It resolves tenant/branch only from verified+enabled Host mapping; request payload cannot select business/branch.
+- Controller forces `source_channel=storefront` and delegates to the shared `OrderService::create(null, ...)`; existing guest validation requires takeaway/delivery, contact name/phone, and delivery address when applicable.
+- Rate limit runs before write. Route uses SameOriginGuard and trusted server HTTPS state. Request exposes `is_https` only from `$_SERVER['HTTPS']`; do not trust X-Forwarded-Proto.
+- Migration 030 adds `pos_storefronts.checkout_enabled TINYINT(1) NOT NULL DEFAULT 0`. Public order creation query requires it to equal 1. No UI/API toggle exists yet by design.
+- Keep checkout disabled until branch-local hours/holiday policy, authoritative availability (including untracked/no-recipe behavior and add-on inventory), atomic reservation/release, and online payment verification are implemented and tested.
+- Static contract guard `scripts/check-v3-storefront-guest-checkout-contract.php` is in backend workflow.
+- No PHP lint, contract workflow, DB migration or HTTP integration has run. The route is coded but cannot accept live guest orders while checkout_enabled remains 0.
