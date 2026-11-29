@@ -82,6 +82,8 @@ final readonly class Request
         }
         $attributes = [
             'remote_ip' => is_string($_SERVER['REMOTE_ADDR'] ?? null) ? $_SERVER['REMOTE_ADDR'] : '',
+            // Deliberately do not trust X-Forwarded-Proto; TLS must terminate at a trusted web server.
+            'is_https' => isset($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off' && (string) $_SERVER['HTTPS'] !== '',
         ];
 
         return new self(
