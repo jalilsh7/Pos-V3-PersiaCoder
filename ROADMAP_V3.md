@@ -2090,3 +2090,11 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 - [ ] تست PHP lint، اجرای contract check، migration روی MySQL/MariaDB و تست HTTP/DST.
 - نکته: برنامه POS و storefront از هم جداست؛ این پیاده‌سازی ساعات را کنترل می‌کند، نه holiday policy سازمانی/تعطیلات رسمی. override موقت فقط برای همان کانال و حداکثر ۲۴ ساعت است.
 - migration: `031_branch-channel-business-hours.sql`; checkout همچنان با `checkout_enabled=0` بسته است.
+
+## رابط تنظیم ساعات کاری شعبه — 2026-11-30
+- `BusinessSettingsWorkspace` از حالت preview ساعات کاری خارج شد و اکنون با API واقعی `/business-hours*` کار می‌کند.
+- برنامه هفتگی مستقل صندوق و فروشگاه اینترنتی از API دریافت/ذخیره می‌شود؛ UI روزهای فارسی را به weekdayهای ISO نگاشت می‌کند.
+- UI ثبت تعطیلی کامل تاریخ مشخص، نمایش استثناهای ثبت‌شده، override باز/بسته ۶۰ دقیقه‌ای، بازخوانی و نمایش خطا را دارد.
+- API client تایپ‌شده برای خواندن/ذخیره برنامه، exception و override اضافه شد.
+- محدودیت فعلی UI: در هر روز فقط یک بازه زمانی قابل ویرایش است؛ Backend تا چهار بازه غیرهم‌پوشان را می‌پذیرد. UI فعلاً exception با ساعت جایگزین را ایجاد نمی‌کند، فقط تعطیلی کامل.
+- تست typecheck/build مرورگر و API integration هنوز اجرا نشده است.
