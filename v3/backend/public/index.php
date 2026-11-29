@@ -12,6 +12,8 @@ use PersiaCoder\PosV3\Inventory\InventoryPostingService;
 use PersiaCoder\PosV3\Inventory\SupplierService;
 use PersiaCoder\PosV3\Recipes\RecipeController;
 use PersiaCoder\PosV3\Recipes\RecipeService;
+use PersiaCoder\PosV3\Storefront\StorefrontSettingsController;
+use PersiaCoder\PosV3\Storefront\StorefrontSettingsService;
 use PersiaCoder\PosV3\Media\MediaService;
 use PersiaCoder\PosV3\Infrastructure\Storage\PrivateMediaStorage;
 use PersiaCoder\PosV3\Orders\OrderController;
