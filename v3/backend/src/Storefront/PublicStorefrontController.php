@@ -7,6 +7,7 @@ use PDO;
 use PersiaCoder\\PosV3\\Http\\HttpException;
 use PersiaCoder\\PosV3\\Http\\Request;
 use PersiaCoder\\PosV3\\Http\\Response;
+use PersiaCoder\\PosV3\\Infrastructure\\Storage\\PrivateMediaStorage;
 
 /**
  * Public read-only storefront entry point.
@@ -16,7 +17,7 @@ use PersiaCoder\\PosV3\\Http\\Response;
  */
 final readonly class PublicStorefrontController
 {
-    public function __construct(private PDO $connection) {}
+    public function __construct(private PDO $connection, private PrivateMediaStorage $storage) {}
 
     public function catalog(Request $request): Response
     {
@@ -43,10 +44,13 @@ final readonly class PublicStorefrontController
 
         $businessId = (int) $storefront['business_id'];
         $categoriesQuery = $this->connection->prepare(
-            'SELECT c.public_id, c.name, c.sort_order, p.public_id AS parent_public_id
+            'SELECT c.public_id, c.name, c.sort_order, p.public_id AS parent_public_id,
+                    cm_asset.public_id AS image_public_id
              FROM pos_categories c
              LEFT JOIN pos_categories p
                ON p.id = c.parent_id AND p.business_id = c.business_id AND p.is_active = 1
+             LEFT JOIN pos_category_media cm ON cm.business_id = c.business_id AND cm.category_id = c.id
+             LEFT JOIN pos_media_assets cm_asset ON cm_asset.id = cm.media_id AND cm_asset.business_id = cm.business_id
              WHERE c.business_id = :business_id AND c.is_active = 1
              ORDER BY c.sort_order ASC, c.name ASC, c.id ASC'
         );
@@ -55,14 +59,17 @@ final readonly class PublicStorefrontController
             'id' => (string) $row['public_id'],
             'name' => (string) $row['name'],
             'parent_id' => $row['parent_public_id'] === null ? null : (string) $row['parent_public_id'],
+            'image_url' => $row['image_public_id'] === null ? null : '/api/v1/storefront/media/' . (string) $row['image_public_id'],
         ], $categoriesQuery->fetchAll(PDO::FETCH_ASSOC));
 
         $productsQuery = $this->connection->prepare(
             'SELECT p.id, p.public_id, p.name, p.product_type, p.base_price_amount,
-                    p.tax_rate_bps, c.public_id AS category_id
+                    p.tax_rate_bps, c.public_id AS category_id, pm_asset.public_id AS image_public_id
              FROM pos_products p
              LEFT JOIN pos_categories c
                ON c.id = p.category_id AND c.business_id = p.business_id AND c.is_active = 1
+             LEFT JOIN pos_product_media pm ON pm.business_id = p.business_id AND pm.product_id = p.id
+             LEFT JOIN pos_media_assets pm_asset ON pm_asset.id = pm.media_id AND pm_asset.business_id = pm.business_id
              WHERE p.business_id = :business_id
                AND p.archived_at IS NULL
                AND p.is_active = 1
@@ -84,6 +91,7 @@ final readonly class PublicStorefrontController
                 'base_price_amount' => (int) $row['base_price_amount'],
                 'tax_rate_bps' => (int) $row['tax_rate_bps'],
                 'category_id' => $row['category_id'] === null ? null : (string) $row['category_id'],
+                'image_url' => $row['image_public_id'] === null ? null : '/api/v1/storefront/media/' . (string) $row['image_public_id'],
                 'variants' => [],
                 'option_groups' => [],
             ];
@@ -178,6 +186,62 @@ final readonly class PublicStorefrontController
             ],
             'categories' => $categories,
             'products' => $products,
+        ]);
+    }
+
+
+    /**
+     * Public image access is limited to assets explicitly attached to an active
+     * product/category in the business resolved from the verified storefront Host.
+     */
+    public function media(Request $request, array $parameters): Response
+    {
+        $host = $this->normalizeHost($request->header('host') ?? '');
+        if ($host === '') {
+            throw new HttpException(400, 'storefront_host_invalid', 'درخواست دامنه معتبر ندارد.');
+        }
+        $mediaId = (string) ($parameters['mediaPublicId'] ?? '');
+        if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i', $mediaId)) {
+            throw new HttpException(404, 'storefront_media_not_found', 'تصویر پیدا نشد.');
+        }
+        $query = $this->connection->prepare(
+            'SELECT m.storage_key, m.mime_type, m.byte_size
+             FROM pos_storefronts s
+             INNER JOIN pos_branches b
+               ON b.id = s.branch_id AND b.business_id = s.business_id AND b.is_active = 1
+             INNER JOIN pos_media_assets m ON m.business_id = s.business_id AND m.public_id = :media_id
+             WHERE s.custom_domain = :domain AND s.domain_verified_at IS NOT NULL AND s.is_enabled = 1
+               AND (
+                 EXISTS (
+                   SELECT 1 FROM pos_product_media pm
+                   INNER JOIN pos_products p ON p.business_id = pm.business_id AND p.id = pm.product_id
+                   WHERE pm.business_id = s.business_id AND pm.media_id = m.id
+                     AND p.is_active = 1 AND p.archived_at IS NULL
+                 )
+                 OR EXISTS (
+                   SELECT 1 FROM pos_category_media cm
+                   INNER JOIN pos_categories c ON c.business_id = cm.business_id AND c.id = cm.category_id
+                   WHERE cm.business_id = s.business_id AND cm.media_id = m.id AND c.is_active = 1
+                 )
+               )
+             LIMIT 1'
+        );
+        $query->execute(['media_id' => $mediaId, 'domain' => $host]);
+        $asset = $query->fetch(PDO::FETCH_ASSOC);
+        if ($asset === false) {
+            throw new HttpException(404, 'storefront_media_not_found', 'تصویر پیدا نشد.');
+        }
+        $contents = $this->storage->read((string) $asset['storage_key']);
+        if (strlen($contents) !== (int) $asset['byte_size']) {
+            throw new HttpException(404, 'storefront_media_not_found', 'تصویر پیدا نشد.');
+        }
+        return new Response(200, $contents, [
+            'Content-Type' => (string) $asset['mime_type'],
+            'Content-Length' => (string) strlen($contents),
+            'Content-Disposition' => 'inline',
+            'Cache-Control' => 'public, max-age=86400, immutable',
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => "default-src 'none'; sandbox",
         ]);
     }
 
