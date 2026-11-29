@@ -1,7 +1,5 @@
 -- One online storefront per business, pinned to exactly one operational branch.
--- Explicit composite unique key is required by the storefront branch/business foreign key.
-ALTER TABLE pos_branches ADD UNIQUE KEY uq_pos_branches_business_id_id (business_id, id);
-
+-- Migration 005 already provides uq_pos_branches_business_id_id for composite branch/business references.
 -- Customer-owned domains remain unpublished until DNS ownership is verified.
 CREATE TABLE pos_storefronts (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
