@@ -1,73 +1,175 @@
-import { useState } from "react";
-import { Building2, Clock3, Save, Settings2, Store } from "lucide-react";
-import { Button, CheckboxField, Notice, SelectField, StatusBadge, Surface, TextField } from "../../shared/ui";
+import { useEffect, useState } from "react";
+import { Clock3, RefreshCw, Save, Store } from "lucide-react";
+import { Button, Notice, StatusBadge, Surface } from "../../shared/ui";
+import {
+  ApiError, getBusinessHours, saveBusinessHoursWeekly, saveBusinessHoursException,
+  setBusinessHoursOverride, type BusinessHoursSchedule, type BusinessHoursState,
+  type BusinessHoursWindow,
+} from "../../shared/api/client";
 import "./settings.css";
 
-const weekdays = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"];
-const channelLabels = [
-  ["dineIn", "سرویس داخل سالن", "ثبت سفارش میز و سالن"],
-  ["takeaway", "بیرون‌بر", "تحویل حضوری به مشتری"],
-  ["delivery", "ارسال با پیک", "مدیریت سفارش‌های ارسالی"],
-  ["online", "سفارش آنلاین", "دریافت سفارش از منوی اینترنتی"],
-] as const;
+const weekdays = [
+  { iso: "6", label: "شنبه" }, { iso: "7", label: "یکشنبه" },
+  { iso: "1", label: "دوشنبه" }, { iso: "2", label: "سه‌شنبه" },
+  { iso: "3", label: "چهارشنبه" }, { iso: "4", label: "پنجشنبه" },
+  { iso: "5", label: "جمعه" },
+];
+const channels = [
+  { id: "pos" as const, label: "صندوق حضوری", description: "پذیرش سفارش در محل کسب‌وکار" },
+  { id: "storefront" as const, label: "فروشگاه اینترنتی", description: "پذیرش سفارش از منوی آنلاین" },
+];
+const emptySchedule = (): BusinessHoursSchedule => ({ pos: {}, storefront: {} });
+
+function normalizeState(value: BusinessHoursState): BusinessHoursSchedule {
+  const result = emptySchedule();
+  for (const channel of ["pos", "storefront"] as const) {
+    for (const day of Object.keys(value.weekly_schedule?.[channel] ?? {})) {
+      result[channel][day] = value.weekly_schedule[channel][day] ?? [];
+    }
+  }
+  return result;
+}
 
 export function BusinessSettingsWorkspace() {
-  const [businessName, setBusinessName] = useState("رستوران نمونه");
-  const [businessType, setBusinessType] = useState("restaurant");
-  const [phone, setPhone] = useState("021-12345678");
-  const [address, setAddress] = useState("تهران، خیابان نمونه");
-  const [currency, setCurrency] = useState("toman");
-  const [channels, setChannels] = useState<Record<string, boolean>>({ dineIn: true, takeaway: true, delivery: true, online: false });
-  const [days, setDays] = useState<string[]>(weekdays.slice(0, 6));
-  const [openTime, setOpenTime] = useState("09:00");
-  const [closeTime, setCloseTime] = useState("23:00");
-  const [saved, setSaved] = useState(false);
+  const [schedule, setSchedule] = useState<BusinessHoursSchedule>(emptySchedule);
+  const [exceptions, setExceptions] = useState<BusinessHoursState["exceptions"]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [exceptionChannel, setExceptionChannel] = useState<"pos" | "storefront">("storefront");
+  const [exceptionDate, setExceptionDate] = useState(new Date().toLocaleDateString("en-CA"));
+  const [exceptionClosed, setExceptionClosed] = useState(true);
+  const [exceptionNote, setExceptionNote] = useState("");
+  const [overrideChannel, setOverrideChannel] = useState<"pos" | "storefront">("storefront");
+  const [overrideState, setOverrideState] = useState<"open" | "closed">("closed");
 
-  function toggleChannel(key: string, checked: boolean) {
-    setChannels((current) => ({ ...current, [key]: checked }));
-    setSaved(false);
+  async function load() {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await getBusinessHours();
+      setSchedule(normalizeState(data));
+      setExceptions(data.exceptions);
+    } catch (cause) {
+      setError(cause instanceof ApiError ? cause.message : "دریافت ساعات کاری انجام نشد.");
+    } finally {
+      setLoading(false);
+    }
   }
-  function toggleDay(day: string, checked: boolean) {
-    setDays((current) => checked ? [...current, day] : current.filter((item) => item !== day));
-    setSaved(false);
+
+  useEffect(() => { void load(); }, []);
+
+  function updateWindow(channel: "pos" | "storefront", day: string, field: "open" | "close", value: string) {
+    setSchedule((current) => {
+      const next = { pos: { ...current.pos }, storefront: { ...current.storefront } };
+      const existing = next[channel][day]?.[0] ?? { open: "09:00", close: "17:00" };
+      next[channel][day] = [{ ...existing, [field]: value }];
+      return next;
+    });
   }
-  function savePreview() {
-    setSaved(true);
+
+  function toggleDay(channel: "pos" | "storefront", day: string, enabled: boolean) {
+    setSchedule((current) => {
+      const next = { pos: { ...current.pos }, storefront: { ...current.storefront } };
+      if (enabled) next[channel][day] = next[channel][day]?.length ? next[channel][day] : [{ open: "09:00", close: "17:00" }];
+      else delete next[channel][day];
+      return next;
+    });
+  }
+
+  async function saveWeekly() {
+    setSaving(true); setError(null); setNotice(null);
+    try {
+      await saveBusinessHoursWeekly(schedule);
+      setNotice("برنامه هفتگی ساعات کاری ذخیره شد.");
+    } catch (cause) {
+      setError(cause instanceof ApiError ? cause.message : "ذخیره ساعات کاری انجام نشد.");
+    } finally { setSaving(false); }
+  }
+
+  async function addException() {
+    setSaving(true); setError(null); setNotice(null);
+    try {
+      await saveBusinessHoursException({
+        channel: exceptionChannel, date: exceptionDate, is_closed: exceptionClosed,
+        windows: [], note: exceptionNote.trim() || undefined,
+      });
+      setNotice("استثنای تاریخ موردنظر ثبت شد.");
+      setExceptionNote("");
+      await load();
+    } catch (cause) {
+      setError(cause instanceof ApiError ? cause.message : "ثبت استثنای روز انجام نشد.");
+    } finally { setSaving(false); }
+  }
+
+  async function applyOverride(state: "open" | "closed") {
+    setSaving(true); setError(null); setNotice(null);
+    try {
+      await setBusinessHoursOverride({ channel: overrideChannel, state, duration_minutes: 60 });
+      setNotice(state === "open" ? "کانال انتخاب‌شده برای ۶۰ دقیقه باز شد." : "کانال انتخاب‌شده برای ۶۰ دقیقه بسته شد.");
+    } catch (cause) {
+      setError(cause instanceof ApiError ? cause.message : "تغییر موقت ساعات کاری انجام نشد.");
+    } finally { setSaving(false); }
   }
 
   return (
     <div className="page-stack business-settings">
       <div className="business-settings-heading">
-        <div><span className="ui-eyebrow">BUSINESS CONFIGURATION</span><h1>تنظیمات کسب‌وکار</h1><p>مشخصات پایه، روش‌های دریافت سفارش و ساعات فعالیت</p></div>
-        <StatusBadge variant={saved ? "success" : "warning"}>{saved ? "در پیش‌نمایش ذخیره شد" : "تغییرات ذخیره‌نشده"}</StatusBadge>
+        <div><span className="ui-eyebrow">BRANCH OPERATING HOURS</span><h1>ساعات کاری شعبه</h1><p>برنامه صندوق و فروشگاه اینترنتی مستقل از یکدیگر تنظیم می‌شوند.</p></div>
+        <StatusBadge variant={error ? "danger" : notice ? "success" : "neutral"}>{loading ? "در حال دریافت" : saving ? "در حال ذخیره" : error ? "خطا" : notice ? "ذخیره شد" : "اتصال به سرور"}</StatusBadge>
       </div>
-      <Notice variant="warning">این صفحه نمونه طراحی تنظیمات است. ذخیره فقط وضعیت محلی رابط را تغییر می‌دهد؛ هیچ تنظیمی در سرور، فروشگاه آنلاین یا صندوق ثبت و اعمال نمی‌شود.</Notice>
+      {error ? <Notice variant="danger">{error}</Notice> : null}
+      {notice ? <Notice variant="success">{notice}</Notice> : null}
+      <Notice variant="info">روزهای هفته بر اساس تقویم ایران نمایش داده می‌شوند. روز بدون بازه زمانی بسته است. تغییرات برای شعبه فعال ذخیره می‌شوند.</Notice>
+
+      {channels.map((channel) => (
+        <Surface padding="md" className="business-settings-panel" key={channel.id}>
+          <div className="business-settings-panel-heading"><span className="business-settings-icon">{channel.id === "pos" ? <Store size={17} /> : <Clock3 size={17} />}</span><div><h2>{channel.label}</h2><p>{channel.description}</p></div></div>
+          <div className="business-hours-grid">
+            {weekdays.map((day) => {
+              const window = schedule[channel.id][day.iso]?.[0];
+              return <div className="business-hours-day" key={day.iso}>
+                <label className="business-hours-day-toggle"><input type="checkbox" checked={Boolean(window)} disabled={loading || saving} onChange={(event) => toggleDay(channel.id, day.iso, event.target.checked)} /><strong>{day.label}</strong></label>
+                {window ? <div className="business-hours-time-fields">
+                  <label>از <input type="time" value={window.open} disabled={loading || saving} onChange={(event) => updateWindow(channel.id, day.iso, "open", event.target.value)} /></label>
+                  <label>تا <input type="time" value={window.close} disabled={loading || saving} onChange={(event) => updateWindow(channel.id, day.iso, "close", event.target.value)} /></label>
+                </div> : <span className="business-hours-closed">تعطیل</span>}
+              </div>;
+            })}
+          </div>
+        </Surface>
+      ))}
+
       <Surface padding="md" className="business-settings-panel">
-        <div className="business-settings-panel-heading"><span className="business-settings-icon"><Building2 size={17} /></span><div><h2>اطلاعات کسب‌وکار</h2><p>مشخصات عمومی و پروفایل صنفی</p></div></div>
-        <div className="business-settings-fields">
-          <TextField label="نام کسب‌وکار" value={businessName} onChange={(event) => { setBusinessName(event.target.value); setSaved(false); }} />
-          <SelectField label="نوع کسب‌وکار" value={businessType} onChange={(event) => { setBusinessType(event.target.value); setSaved(false); }} options={[{value:"restaurant",label:"رستوران"},{value:"cafe",label:"کافه"},{value:"fastfood",label:"فست‌فود"},{value:"juice",label:"آبمیوه‌فروشی"},{value:"icecream",label:"بستنی‌فروشی"}]} />
-          <TextField label="تلفن تماس" value={phone} onChange={(event) => { setPhone(event.target.value); setSaved(false); }} />
-          <SelectField label="واحد پول نمایشی" value={currency} onChange={(event) => { setCurrency(event.target.value); setSaved(false); }} options={[{value:"toman",label:"تومان"},{value:"rial",label:"ریال"}]} />
-          <div className="business-settings-wide"><TextField label="نشانی" value={address} onChange={(event) => { setAddress(event.target.value); setSaved(false); }} /></div>
+        <div className="business-settings-panel-heading"><span className="business-settings-icon"><Clock3 size={17} /></span><div><h2>تعطیلی استثنایی</h2><p>برای تاریخ خاص، برنامه هفتگی همان کانال را نادیده بگیر.</p></div></div>
+        <div className="business-hours-actions">
+          <label>کانال<select value={exceptionChannel} onChange={(event) => setExceptionChannel(event.target.value as "pos" | "storefront")}><option value="storefront">فروشگاه اینترنتی</option><option value="pos">صندوق حضوری</option></select></label>
+          <label>تاریخ<input type="date" value={exceptionDate} onChange={(event) => setExceptionDate(event.target.value)} /></label>
+          <label>توضیح<input value={exceptionNote} maxLength={240} onChange={(event) => setExceptionNote(event.target.value)} placeholder="اختیاری" /></label>
+          <label className="business-hours-check"><input type="checkbox" checked={exceptionClosed} onChange={(event) => setExceptionClosed(event.target.checked)} /> تعطیلی کامل در این تاریخ</label>
+          <Button variant="secondary" disabled={saving || loading || !exceptionDate || !exceptionClosed} onClick={() => void addException()}><Save size={14} /> ثبت تعطیلی</Button>
+        </div>
+        <div className="business-hours-exceptions">
+          {exceptions.slice(-8).reverse().map((item) => <div key={item.channel + item.date}><strong>{item.date}</strong><span>{item.channel === "pos" ? "صندوق حضوری" : "فروشگاه اینترنتی"}</span><StatusBadge variant={item.is_closed ? "warning" : "success"}>{item.is_closed ? "تعطیل" : "ساعت جایگزین"}</StatusBadge>{item.note ? <small>{item.note}</small> : null}</div>)}
+          {!exceptions.length ? <span className="business-settings-hint">هنوز روز استثنایی ثبت نشده است.</span> : null}
         </div>
       </Surface>
+
       <Surface padding="md" className="business-settings-panel">
-        <div className="business-settings-panel-heading"><span className="business-settings-icon"><Store size={17} /></span><div><h2>کانال‌های دریافت سفارش</h2><p>روش‌هایی که در این کسب‌وکار فعال هستند</p></div></div>
-        <div className="business-settings-options">
-          {channelLabels.map(([key, label, description]) => <div className="business-settings-option" key={key}>
-            <CheckboxField label={label} description={description} checked={Boolean(channels[key])} onChange={(event) => toggleChannel(key, event.target.checked)} />
-            <StatusBadge variant={channels[key] ? "success" : "neutral"}>{channels[key] ? "فعال" : "غیرفعال"}</StatusBadge>
-          </div>)}
+        <div className="business-settings-panel-heading"><span className="business-settings-icon"><RefreshCw size={17} /></span><div><h2>تغییر موقت وضعیت</h2><p>باز یا بسته‌کردن اضطراری کانال برای ۶۰ دقیقه</p></div></div>
+        <div className="business-hours-actions">
+          <label>کانال<select value={overrideChannel} onChange={(event) => setOverrideChannel(event.target.value as "pos" | "storefront")}><option value="storefront">فروشگاه اینترنتی</option><option value="pos">صندوق حضوری</option></select></label>
+          <label>وضعیت<select value={overrideState} onChange={(event) => setOverrideState(event.target.value as "open" | "closed")}><option value="open">باز موقت</option><option value="closed">بسته موقت</option></select></label>
+          <Button variant="secondary" disabled={saving || loading} onClick={() => void applyOverride(overrideState)}><RefreshCw size={14} /> اعمال برای ۶۰ دقیقه</Button>
         </div>
       </Surface>
-      <Surface padding="md" className="business-settings-panel">
-        <div className="business-settings-panel-heading"><span className="business-settings-icon"><Clock3 size={17} /></span><div><h2>ساعات کاری</h2><p>روزهای فعالیت و بازه زمانی نمونه</p></div></div>
-        <div className="business-settings-days">{weekdays.map((day) => <CheckboxField key={day} label={day} checked={days.includes(day)} onChange={(event) => { toggleDay(day, event.target.checked); }} />)}</div>
-        <div className="business-settings-hours"><TextField label="ساعت شروع" type="time" value={openTime} onChange={(event) => { setOpenTime(event.target.value); setSaved(false); }} /><TextField label="ساعت پایان" type="time" value={closeTime} onChange={(event) => { setCloseTime(event.target.value); setSaved(false); }} /></div>
-        <p className="business-settings-hint">تعطیلی موقت، استثنای روزهای خاص و ساعت جداگانه هر شعبه در تنظیمات تکمیلی قابل طراحی است.</p>
-      </Surface>
-      <div className="business-settings-footer"><span><Settings2 size={14} /> تنظیمات پیش‌نمایش، بدون اثر عملیاتی</span><Button variant="primary" onClick={savePreview}><Save size={14} /> ذخیره پیش‌نمایش</Button></div>
+
+      <div className="business-settings-footer">
+        <span><Clock3 size={14} /> منطقه زمانی از تنظیمات شعبه/کسب‌وکار خوانده می‌شود.</span>
+        <Button variant="ghost" disabled={loading || saving} onClick={() => void load()}><RefreshCw size={14} /> بازخوانی</Button>
+        <Button variant="primary" disabled={loading || saving} onClick={() => void saveWeekly()}><Save size={14} /> ذخیره برنامه هفتگی</Button>
+      </div>
     </div>
   );
 }
