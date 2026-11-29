@@ -30,7 +30,9 @@ final readonly class GuestOrderAccessService
         }
         $recipientName = trim($recipientName);
         $recipientPhone = trim($recipientPhone);
-        if ($recipientName === '' || strlen($recipientName) > 640
+        $recipientNameLength = preg_match_all('/./us', $recipientName);
+        if ($recipientName === '' || $recipientNameLength === false || $recipientNameLength > 160
+            || strlen($recipientName) > 640
             || !preg_match('/^[0-9+(). -]{7,32}$/', $recipientPhone)) {
             throw new HttpException(422, 'guest_contact_invalid', 'اطلاعات تماس سفارش مهمان معتبر نیست.');
         }
