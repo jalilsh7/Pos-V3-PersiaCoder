@@ -15,6 +15,7 @@ use PersiaCoder\PosV3\Recipes\RecipeService;
 use PersiaCoder\PosV3\Storefront\StorefrontSettingsController;
 use PersiaCoder\PosV3\Storefront\StorefrontSettingsService;
 use PersiaCoder\PosV3\Storefront\PublicStorefrontController;
+use PersiaCoder\PosV3\Storefront\PublicStorefrontOrderController;
 use PersiaCoder\PosV3\Media\MediaService;
 use PersiaCoder\PosV3\Infrastructure\Storage\PrivateMediaStorage;
 use PersiaCoder\PosV3\Orders\OrderController;
@@ -549,11 +550,34 @@ try {
         return $publicStorefrontController;
     };
 
+
+    $publicStorefrontOrderController = null;
+    $getPublicStorefrontOrderController = static function () use (&$publicStorefrontOrderController, $getConnection, $configuration): PublicStorefrontOrderController {
+        if (!$publicStorefrontOrderController instanceof PublicStorefrontOrderController) {
+            $publicStorefrontOrderController = new PublicStorefrontOrderController(
+                $getConnection(),
+                new OrderService(
+                    $getConnection(),
+                    $configuration->applicationKey,
+                    new PermissionService(new PermissionRepository($getConnection())),
+                ),
+                $configuration->applicationKey,
+            );
+        }
+        return $publicStorefrontOrderController;
+    };
+
     // Resolve public tenant and branch only from the verified Host mapping.
     $router->add('GET', '/api/v1/storefront/catalog',
         static fn (Request $request): Response => $getPublicStorefrontController()->catalog($request),
     );
 
+
+
+    $router->add('POST', '/api/v1/storefront/orders',
+        static fn (Request $request): Response => $getPublicStorefrontOrderController()->create($request),
+        [$originMiddleware],
+    );
 
     $router->add('GET', '/api/v1/storefront/order-tracking',
         static fn (Request $request): Response => $getPublicStorefrontController()->trackOrder($request),
