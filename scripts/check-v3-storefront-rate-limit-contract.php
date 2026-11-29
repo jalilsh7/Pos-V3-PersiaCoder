@@ -17,6 +17,8 @@ $assert(str_contains($service, "hash_hmac("), 'Rate limiter identifiers must be 
 $assert(str_contains($service, 'FOR UPDATE'), 'Rate limiter updates must lock the counter row.');
 $assert(str_contains($service, 'MAX_ATTEMPTS = 8'), 'Rate limiter must enforce a bounded request count.');
 $assert(str_contains($service, 'BLOCK_SECONDS = 300') === false, 'The limiter must not advertise an unused block-duration constant.');
+$assert(str_contains($service, 'INTERVAL 5 MINUTE'), 'Rate limiter must persist a five-minute block window.');
+$assert(str_contains($service, 'return $blocked;'), 'Rate limiter must commit the block counter before returning a 429 response.');
 $assert(str_contains($service, 'storefront_rate_limited'), 'Rate limiter must return a stable 429 error code.');
 $assert(str_contains($migration, 'PRIMARY KEY (business_id, branch_id, purpose_code, identifier_hash)'), 'Rate-limit counters must be isolated by tenant, branch, purpose and hashed identifier.');
 $assert(str_contains($migration, 'FOREIGN KEY (business_id, branch_id)'), 'Rate-limit rows must be constrained to a valid branch in the same business.');
