@@ -268,6 +268,14 @@ try {
         return $auditController;
     };
 
+    $storefrontSettingsController = null;
+    $getStorefrontSettingsController = static function () use (&$storefrontSettingsController, $getConnection): StorefrontSettingsController {
+        if (!$storefrontSettingsController instanceof StorefrontSettingsController) {
+            $storefrontSettingsController = new StorefrontSettingsController(new StorefrontSettingsService($getConnection()));
+        }
+        return $storefrontSettingsController;
+    };
+
     $catalogController = null;
     $getCatalogController = static function () use (&$catalogController, $getConnection, $configuration): CatalogController {
         if (!$catalogController instanceof CatalogController) {
@@ -523,6 +531,21 @@ try {
     $router->add('PATCH', '/api/v1/orders/{orderPublicId}/kitchen-status',
         static fn (Request $request, array $parameters): Response => $getOrderController()->transitionKitchen($request, $parameters),
         [$sessionMiddleware, $makePermissionMiddleware('kitchen.update', true), $csrfMiddleware, $originMiddleware],
+    );
+
+    $router->add('GET', '/api/v1/storefront/settings',
+        static fn (Request $request): Response => $getStorefrontSettingsController()->show($request),
+        [$sessionMiddleware, $makePermissionMiddleware('storefront.manage', false)],
+    );
+
+    $router->add('PUT', '/api/v1/storefront/settings',
+        static fn (Request $request): Response => $getStorefrontSettingsController()->save($request),
+        [$sessionMiddleware, $makePermissionMiddleware('storefront.manage', false), $csrfMiddleware, $originMiddleware],
+    );
+
+    $router->add('POST', '/api/v1/storefront/settings/verify-domain',
+        static fn (Request $request): Response => $getStorefrontSettingsController()->verify($request),
+        [$sessionMiddleware, $makePermissionMiddleware('storefront.manage', false), $csrfMiddleware, $originMiddleware],
     );
 
     $router->add('GET', '/api/v1/catalog/categories',
