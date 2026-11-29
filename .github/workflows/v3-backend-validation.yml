@@ -49,6 +49,8 @@ jobs:
         run: php scripts/check-v3-guest-idempotency-contract.php
       - name: Storefront rate-limit contract checks
         run: php scripts/check-v3-storefront-rate-limit-contract.php
+      - name: Storefront guest tracking contract checks
+        run: php scripts/check-v3-storefront-guest-tracking-contract.php
       - name: Legacy SMS parser and National Payamak SmartSMS adapter tests
         run: |
           php v3/backend/tests/Communications/Sms/LegacySmsParserTest.php
