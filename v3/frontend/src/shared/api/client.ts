@@ -1404,3 +1404,51 @@ export async function verifyStorefrontDomain(): Promise<{ verified: boolean; cus
     body: "{}",
   });
 }
+
+
+export type BusinessHoursWindow = { open: string; close: string };
+export type BusinessHoursSchedule = {
+  pos: Record<string, BusinessHoursWindow[]>;
+  storefront: Record<string, BusinessHoursWindow[]>;
+};
+export type BusinessHoursException = {
+  channel: "pos" | "storefront";
+  date: string;
+  is_closed: boolean;
+  windows: BusinessHoursWindow[];
+  note: string | null;
+};
+export type BusinessHoursState = {
+  weekly_schedule: BusinessHoursSchedule;
+  exceptions: BusinessHoursException[];
+};
+export async function getBusinessHours(): Promise<BusinessHoursState> {
+  return request<BusinessHoursState>("/business-hours");
+}
+export async function saveBusinessHoursWeekly(weekly_schedule: BusinessHoursSchedule): Promise<void> {
+  await request<{ weekly_schedule: BusinessHoursSchedule }>("/business-hours/weekly", {
+    method: "PUT", body: JSON.stringify({ weekly_schedule }),
+  });
+}
+export async function saveBusinessHoursException(payload: {
+  channel: "pos" | "storefront";
+  date: string;
+  is_closed: boolean;
+  windows?: BusinessHoursWindow[];
+  note?: string;
+}): Promise<BusinessHoursException> {
+  const data = await request<{ exception: BusinessHoursException }>("/business-hours/exceptions", {
+    method: "PUT", body: JSON.stringify(payload),
+  });
+  return data.exception;
+}
+export async function setBusinessHoursOverride(payload: {
+  channel: "pos" | "storefront";
+  state: "open" | "closed";
+  duration_minutes: number;
+}): Promise<{ channel: "pos" | "storefront"; state: "open" | "closed"; duration_minutes: number }> {
+  const data = await request<{ override: { channel: "pos" | "storefront"; state: "open" | "closed"; duration_minutes: number } }>("/business-hours/override", {
+    method: "PUT", body: JSON.stringify(payload),
+  });
+  return data.override;
+}
