@@ -50,3 +50,9 @@
 .storefront-cart-total { padding-top:9px; border-top:1px solid var(--pc-line); color:var(--pc-ink); font-size:10px; font-weight:800; }
 .storefront-empty { padding:17px; color:var(--pc-muted); font-size:9px; text-align:center; }
 @media(max-width:700px) { .storefront-heading { align-items:flex-start; flex-direction:column; } .storefront-preview { padding:11px; } .storefront-cover { padding:19px 15px; } .storefront-cover h2 { font-size:17px; } .storefront-product { grid-template-columns:42px minmax(0,1fr); } .storefront-product-art { width:42px; height:42px; } .storefront-product-action { grid-column:2; justify-content:flex-start; } .storefront-order-mode { align-items:flex-start; flex-direction:column; } .storefront-menu-heading { align-items:flex-start; flex-direction:column; } }
+
+.storefront-settings-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:14px; }
+.storefront-verification-help { color:var(--pc-muted); font-size:11px; line-height:1.9; }
+.storefront-dns-record { display:flex; flex-direction:column; gap:7px; padding:13px; border:1px dashed var(--pc-line); border-radius:10px; background:var(--pc-surface-soft); overflow-wrap:anywhere; }
+.storefront-dns-record small { color:var(--pc-muted); font-size:10px; }
+.storefront-dns-record code { color:var(--pc-ink); direction:ltr; text-align:left; font-size:11px; user-select:all; }
