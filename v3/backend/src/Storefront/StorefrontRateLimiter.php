@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 
-namespace PersiaCoder\\PosV3\\Storefront;
+namespace PersiaCoder\PosV3\Storefront;
 
 use PDO;
-use PersiaCoder\\PosV3\\Auth\\BusinessScope;
-use PersiaCoder\\PosV3\\Http\\HttpException;
-use PersiaCoder\\PosV3\\Infrastructure\\Database\\TransactionManager;
+use PersiaCoder\PosV3\Auth\BusinessScope;
+use PersiaCoder\PosV3\Http\HttpException;
+use PersiaCoder\PosV3\Infrastructure\Database\TransactionManager;
 
 /**
  * Database-backed abuse limiter for public storefront mutations.
@@ -19,7 +19,6 @@ final readonly class StorefrontRateLimiter
 {
     private const MAX_ATTEMPTS = 8;
     private const WINDOW_SECONDS = 60;
-    private const BLOCK_SECONDS = 300;
 
     private TransactionManager $transactions;
 
@@ -28,7 +27,7 @@ final readonly class StorefrontRateLimiter
         private string $applicationKey,
     ) {
         if (strlen($this->applicationKey) < 32) {
-            throw new \\InvalidArgumentException('Application key must contain at least 32 bytes.');
+            throw new \InvalidArgumentException('Application key must contain at least 32 bytes.');
         }
         $this->transactions = new TransactionManager($this->connection);
     }
@@ -42,16 +41,16 @@ final readonly class StorefrontRateLimiter
             throw new HttpException(400, 'client_address_unavailable', 'The client network address is unavailable.');
         }
         if (!preg_match('/^[a-z][a-z0-9_.-]{1,39}$/', $purpose)) {
-            throw new \\InvalidArgumentException('The storefront rate-limit purpose is invalid.');
+            throw new \InvalidArgumentException('The storefront rate-limit purpose is invalid.');
         }
 
         $identifierHash = hash_hmac(
             'sha256',
-            'storefront-ip' . "\\0" . $purpose . "\\0" . $remoteIp,
+            'storefront-ip' . "\0" . $purpose . "\0" . $remoteIp,
             $this->applicationKey,
         );
 
-        $this->transactions->run(function (PDO $connection) use ($scope, $purpose, $identifierHash): void {
+        $blocked = $this->transactions->run(function (PDO $connection) use ($scope, $purpose, $identifierHash): bool {
             $insert = $connection->prepare(
                 'INSERT IGNORE INTO pos_storefront_rate_limits
                     (business_id, branch_id, purpose_code, identifier_hash, window_started_at, attempt_count)
@@ -79,13 +78,13 @@ final readonly class StorefrontRateLimiter
             ]);
             $row = $select->fetch(PDO::FETCH_ASSOC);
             if (!is_array($row)) {
-                throw new \\RuntimeException('Storefront rate-limit state could not be locked.');
+                throw new \RuntimeException('Storefront rate-limit state could not be locked.');
             }
 
             $blockedUntil = $row['blocked_until'];
             if (is_string($blockedUntil) && $blockedUntil !== ''
                 && strtotime($blockedUntil . ' UTC') > time()) {
-                throw new HttpException(429, 'storefront_rate_limited', 'درخواست‌های زیادی ثبت شده است؛ کمی بعد دوباره تلاش کنید.');
+                return true;
             }
 
             $windowExpired = strtotime((string) $row['window_started_at'] . ' UTC')
@@ -116,9 +115,11 @@ final readonly class StorefrontRateLimiter
                 'identifier_hash' => $identifierHash,
             ]);
 
-            if ($blocked) {
-                throw new HttpException(429, 'storefront_rate_limited', 'درخواست‌های زیادی ثبت شده است؛ کمی بعد دوباره تلاش کنید.');
-            }
+            return $blocked;
         });
+
+        if ($blocked) {
+            throw new HttpException(429, 'storefront_rate_limited', 'درخواست‌های زیادی ثبت شده است؛ کمی بعد دوباره تلاش کنید.');
+        }
     }
 }
