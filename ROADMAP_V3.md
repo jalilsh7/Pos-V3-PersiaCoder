@@ -1940,3 +1940,11 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 - سرویس ثبت سفارش فعلی actor احراز هویت‌شده و idempotency وابسته به user ID می‌خواهد؛ route فعلی نیز session و مجوز سفارش دارد. بنابراین افزودن یک route بدون session یا ارسال مستقیم UUID از مرورگر، راه‌حل کامل و امن نیست.
 - برای ادامه لازم است قرارداد URL/دامنه فروشگاه و انتخاب شعبه روشن شود. پس از آن باید هویت guest/system، idempotency مستقل از user، token پیگیری غیرقابل حدس، rate-limit/abuse controls و سیاست سفارش پرداخت در محل/تأیید سفارش طراحی و اجرا شود.
 - storefront فعلی همچنان preview است. فاز فروشگاه آنلاین باز است و این مانع را نباید به‌عنوان قابلیت انجام‌شده تلقی کرد.
+
+
+## 2026-11-29 — تصمیم قطعی دامنه و شعبه فروشگاه (DEC-2026-014)
+- مدل URL: دامنه اختصاصی مشتری؛ مدل شعبه: هر storefront به یک شعبه ثابت متصل است و مشتری شعبه انتخاب نمی‌کند.
+- migration 026_storefront-domain-branch-binding.sql جدول pos_storefronts را با business یکتا، branch اجباری و FK مرکب، دامنه یکتا و داده‌های challenge تأیید دامنه اضافه می‌کند.
+- دامنه تأییدنشده یا فاقد TLS نباید از resolver عمومی فعال شود. public checkout هنوز پیاده‌سازی نشده است.
+- کارهای باقی‌مانده: UI مدیریت دامنه و شعبه، DNS/TLS verification، public host resolver، public catalog، guest checkout امن، order tracking، rate limiting و تست end-to-end.
+- migration هنوز اجرا/اعتبارسنجی نشده؛ فاز 7 باز است.
