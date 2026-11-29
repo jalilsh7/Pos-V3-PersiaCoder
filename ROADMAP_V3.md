@@ -2076,3 +2076,17 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 - وضعیت: route ثبت سفارش در کد وجود دارد ولی با `checkout_enabled=0` مسدود است؛ هنوز برای سفارش واقعی قابل استفاده نیست.
 
 - [x] الزام idempotency key تصادفی حداقل ۳۲ کاراکتری برای سفارش مهمان؛ تغییر دامنه/شعبه کلید checkout را خاموش می‌کند.
+
+
+### ساعات کاری شعبه و سیاست پذیرش کانال‌ها — 2026-11-29
+- [x] migration 031 برای برنامه هفتگی مستقل POS و storefront در سطح شعبه.
+- [x] exception روز خاص برای هر کانال با حالت تعطیل کامل یا بازه‌های جایگزین.
+- [x] override موقت باز/بسته با زمان شروع و انقضای UTC.
+- [x] API مدیریتی branch-scoped: GET /api/v1/business-hours، PUT weekly، PUT exceptions، PUT override؛ نیازمند settings.manage و CSRF/Same-Origin برای write.
+- [x] ارزیابی بازبودن با timezone مؤثر شعبه (fallback به timezone کسب‌وکار)، ISO weekday و بازه نیمه‌باز [open, close).
+- [x] guest checkout پیش از ثبت سفارش، پذیرش کانال storefront را کنترل می‌کند؛ نبود برنامه یا تنظیم نامعتبر یعنی بسته.
+- [x] static contract guard به backend workflow افزوده شد.
+- [ ] اتصال BusinessSettingsWorkspace به API ساعات کاری و نمایش timezone/وضعیت واقعی.
+- [ ] تست PHP lint، اجرای contract check، migration روی MySQL/MariaDB و تست HTTP/DST.
+- نکته: برنامه POS و storefront از هم جداست؛ این پیاده‌سازی ساعات را کنترل می‌کند، نه holiday policy سازمانی/تعطیلات رسمی. override موقت فقط برای همان کانال و حداکثر ۲۴ ساعت است.
+- migration: `031_branch-channel-business-hours.sql`; checkout همچنان با `checkout_enabled=0` بسته است.
