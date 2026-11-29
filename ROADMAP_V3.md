@@ -2074,3 +2074,5 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 - [ ] پرداخت آنلاین: ساخت payment intent، callback امضاشده، verify server-to-server و idempotent settlement.
 - [ ] فعال‌سازی کنترل‌شده checkout فقط پس از تکمیل موارد بالا و تست runtime.
 - وضعیت: route ثبت سفارش در کد وجود دارد ولی با `checkout_enabled=0` مسدود است؛ هنوز برای سفارش واقعی قابل استفاده نیست.
+
+- [x] الزام idempotency key تصادفی حداقل ۳۲ کاراکتری برای سفارش مهمان؛ تغییر دامنه/شعبه کلید checkout را خاموش می‌کند.
