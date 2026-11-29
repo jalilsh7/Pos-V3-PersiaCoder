@@ -8,6 +8,7 @@ use PersiaCoder\PosV3\Http\HttpException;
 use PersiaCoder\PosV3\Http\Request;
 use PersiaCoder\PosV3\Http\Response;
 use PersiaCoder\PosV3\Infrastructure\Storage\PrivateMediaStorage;
+use PersiaCoder\PosV3\Auth\BusinessScope;
 
 /**
  * Public read-only storefront entry point.
