@@ -2017,3 +2017,10 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 - [x] خواندن از private storage بدون افشای storage key یا filesystem path.
 - [ ] تست HTTP دسترسی مجاز/غیرمجاز، tenant isolation، cache و PHP lint.
 - commits: `de53ee1c7c05957edd136304ec4e6822f9d71804`, `ef182e31725acd2c357b9157bd55e6ae1f6a952f`, `12e4c68a3e79a05038c86dd0ad4752ac5f286448`.
+
+
+### یافته معماری checkout مهم — 2026-11-29
+- `OrderService::create()` کانال storefront را می‌پذیرد، اما همچنان `AuthenticatedPrincipal` می‌خواهد و `IdempotencyService` شناسه کاربر معتبر را در scope کلید idempotency وارد می‌کند؛ بنابراین مستقیماً endpoint مهمان نیست.
+- `OrderRepository::createOrder()` و `createStatusEvent()` در schema امکان actor nullable دارند، اما امضای repository فعلی actor را اجباری گرفته است. برای checkout مهمان نباید شناسه مدیر/کارمند جعل شود.
+- بسته بعدی باید یک مرز دامنه مشترک برای اعتبارسنجی/قیمت/ساخت سفارش داشته باشد، با دو مسیر هویت: authenticated POS و public guest. idempotency مهمان باید بر اساس business+branch+endpoint+کلید تصادفی و fingerprint امن باشد؛ کلید نباید صرفاً IP باشد.
+- تا تکمیل این refactor و rate limit / privacy / anti-abuse، endpoint عمومی ثبت سفارش ساخته یا فعال نشود.
