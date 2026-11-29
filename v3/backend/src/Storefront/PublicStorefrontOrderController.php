@@ -75,6 +75,11 @@ final readonly class PublicStorefrontOrderController
             throw new HttpException(404, 'storefront_not_found', 'فروشگاه فعالی برای این دامنه پیدا نشد.');
         }
 
+        $idempotencyKey = $request->header('idempotency-key') ?? '';
+        if (!preg_match('/^[A-Za-z0-9._~-]{32,128}$/', $idempotencyKey)) {
+            throw new HttpException(400, 'idempotency_key_invalid', 'برای ثبت سفارش، کلید یکتای تصادفی معتبر لازم است.');
+        }
+
         $scope = new BusinessScope(
             (int) $storefront['business_id'],
             (string) $storefront['business_public_id'],
@@ -97,7 +102,7 @@ final readonly class PublicStorefrontOrderController
             null,
             $scope,
             $payload,
-            $request->header('idempotency-key') ?? '',
+            $idempotencyKey,
             $request->requestId,
             $remoteIp,
         );
