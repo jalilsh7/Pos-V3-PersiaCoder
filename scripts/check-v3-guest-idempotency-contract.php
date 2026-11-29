@@ -30,4 +30,4 @@ $assert(str_contains($migration, 'DROP INDEX uq_idempotency_scope_key'), 'Migrat
 $assert(str_contains($migration, 'MODIFY COLUMN actor_user_id BIGINT UNSIGNED NULL'), 'Migration must allow anonymous idempotency records.');
 $assert(str_contains($migration, 'UNIQUE KEY uq_idempotency_scope_key (business_id, scope_hash, endpoint_code, key_hash)'), 'New unique key must enforce tenant-scoped idempotency without relying on nullable columns.');
 
-echo "V3 guest idempotency contract checks passed.\\n";
+echo "V3 guest idempotency contract checks passed.\n";
