@@ -1483,3 +1483,13 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - `is_enabled` در migration 026 پیش‌فرض صفر است. DNS TXT به‌تنهایی TLS را اثبات نمی‌کند؛ storefront نباید پیش از گواهی TLS و تنظیمات وب‌سرور عمومی فعال شود. فعلاً مسیر عمومی برای رکورد غیرفعال 404 می‌دهد.
 - commits: `dcbc8e9b714a5eba4b79ebf24607cd64385019ee`, `245c7f895c21af240e4d28cf33da5d0147e67cfe`.
 - هیچ تست/بیلد اجرا نشده است؛ اتصال فعلی امکان dispatch کردن workflowهای دستی را ندارد.
+
+
+### ادامه توسعه public catalog — 2026-11-29
+- آخرین commit: `c93ac1738b66e5eb32c5d7ea9993ab25e8517fa5`.
+- `GET /api/v1/storefront/catalog` اکنون علاوه بر category/product، variantهای فعال و option groupهای متصل و فعال و optionهای فعال را با public ID و price delta برمی‌گرداند.
+- Queryها به business_id استخراج‌شده از Host mapping محدودند؛ internal numeric IDs فقط برای joins/mapping استفاده می‌شوند و در JSON عمومی بیرون نمی‌روند.
+- schema متنی بررسی شد: product `archived_at/public_id`, variant `public_id/price_delta_amount/is_active`, option groups `public_id/selection_type/min_select/max_select/is_required_default/is_active`, product-option link `sort_order/is_required`, options `public_id/price_delta_amount/is_active` در schema/migrations وجود دارند.
+- تصاویر هنوز private هستند؛ `PrivateMediaStorage` فایل‌ها را خارج از document root ذخیره می‌کند. مسیر عمومی تصویر بدون طراحی صریح publication policy و media response امن اضافه نکن.
+- مهم: کاتالوگ هنوز stock/branch orderability را محاسبه نمی‌کند؛ هیچ تضمینی درباره موجودی یا قابلیت سفارش نمی‌دهد. قبل از checkout باید recipe/stock availability، سیاست موجودی و رفتار محصول بدون recipe بررسی شود.
+- تست PHP/DB/HTTP و build هنوز اجرا نشده‌اند؛ موفقیت اعلام نکن.
