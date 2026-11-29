@@ -301,6 +301,28 @@ export async function getInventoryStockItems(search = "", includeInactive = fals
   return includeInactive ? data.stock_items : data.stock_items.filter((item) => item.is_active);
 }
 
+export type OptionStockRequirement = {
+  stock_item_id: string; code: string; name: string;
+  unit: { code: string; name: string }; quantity: string; waste_percent: string; is_active: boolean;
+};
+
+export async function getOptionStockRequirements(optionId: string): Promise<OptionStockRequirement[]> {
+  const data = await request<{ requirements: OptionStockRequirement[] }>(
+    `/catalog/options/${encodeURIComponent(optionId)}/stock-requirements`,
+  );
+  return data.requirements;
+}
+
+export async function saveOptionStockRequirements(optionId: string, requirements: {
+  stock_item_id: string; quantity: string; waste_percent: string;
+}[]): Promise<OptionStockRequirement[]> {
+  const data = await request<{ requirements: OptionStockRequirement[] }>(
+    `/catalog/options/${encodeURIComponent(optionId)}/stock-requirements`,
+    { method: "PUT", body: JSON.stringify({ requirements }) },
+  );
+  return data.requirements;
+}
+
 export async function createInventoryStockItem(payload: {
   code: string; name: string; base_unit_code: string; negative_stock_policy?: "block";
 }): Promise<void> {
