@@ -18,8 +18,8 @@ $assert(str_contains($controller, 's.checkout_enabled = 1'), 'Guest checkout mus
 $assert(str_contains($controller, "->consume(" . '$scope' . ", " . '$remoteIp' . ", 'order')"), 'Guest order writes must be rate limited before order creation.');
 $assert(str_contains($controller, "'source_channel'] = 'storefront'"), 'Public clients must not choose an alternate order channel.');
 $assert(str_contains($controller, '$this->orders->create('), 'Guest checkout must use the shared OrderService.');
-$assert(str_contains($request, "'is_https' => isset($_SERVER['HTTPS'])"), 'HTTPS state must come from the web server, not forwarded headers.');
-$assert(str_contains($index, "[$originMiddleware]"), 'Guest checkout route must enforce same-origin requests.');
+$assert(str_contains($request, "'is_https' => isset(" . '$_SERVER' . "['HTTPS'])"), 'HTTPS state must come from the web server, not forwarded headers.');
+$assert(str_contains($index, '[$originMiddleware]'), 'Guest checkout route must enforce same-origin requests.');
 $assert(str_contains($index, "'/api/v1/storefront/orders'"), 'The public guest checkout route must be registered.');
 $assert(str_contains($migration, 'checkout_enabled TINYINT(1) NOT NULL DEFAULT 0'), 'Checkout must remain disabled by default.');
 $assert(str_contains($migration, 'CHECK (checkout_enabled IN (0,1))'), 'Checkout kill switch must be constrained to boolean values.');
