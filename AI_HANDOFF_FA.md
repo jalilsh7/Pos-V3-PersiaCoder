@@ -1582,3 +1582,10 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - مهم: توکن خام در جدول guest access ذخیره نمی‌شود. پاسخ idempotency سفارش با AES-256-GCM رمزگذاری می‌شود؛ replay همان token را از ciphertext authenticated برمی‌گرداند.
 - قرارداد استاتیک جدید `scripts/check-v3-storefront-guest-tracking-contract.php` به backend workflow افزوده شده. هنوز اجرا نشده است.
 - migration 029، PHP lint و HTTP integration هنوز اجرا نشده‌اند. این tracking route، route ایجاد سفارش نیست؛ checkout عمومی همچنان ساخته/فعال نشده.
+
+
+### اصلاحات آخرین مرور کد
+- Declaration/constructor در `PublicStorefrontController.php` از حالت literal backslash-n اصلاح شد.
+- `public/index.php` اکنون application key را به controller می‌دهد؛ بدون آن constructor جدید با تعداد آرگومان اشتباه ساخته می‌شد.
+- `GuestOrderAccessService` نام را به حداکثر ۱۶۰ کاراکتر Unicode و ۶۴۰ بایت محدود می‌کند تا با ستون migration 029 منطبق باشد.
+- Contract guard موارد wiring و newline خراب را پوشش می‌دهد. اجرای آن هنوز تأیید نشده.
