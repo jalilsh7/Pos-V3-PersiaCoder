@@ -39,7 +39,7 @@ final readonly class PublicStorefrontOrderController
         }
         if (substr_count($host, ':') === 1) {
             [$host, $port] = explode(':', $host, 2);
-            if ($port !== '' && (!ctype_digit($port) || (int) $port !== 443)) {
+            if ($port === '' || !ctype_digit($port) || (int) $port !== 443) {
                 throw new HttpException(400, 'storefront_host_invalid', 'درخواست دامنه معتبر ندارد.');
             }
         } elseif (str_contains($host, ':')) {
@@ -59,6 +59,7 @@ final readonly class PublicStorefrontOrderController
              INNER JOIN pos_businesses bs ON bs.id = s.business_id
              WHERE s.custom_domain = :domain
                AND s.domain_verified_at IS NOT NULL AND s.is_enabled = 1
+               AND s.checkout_enabled = 1
              LIMIT 1'
         );
         $statement->execute(['domain' => $host]);
