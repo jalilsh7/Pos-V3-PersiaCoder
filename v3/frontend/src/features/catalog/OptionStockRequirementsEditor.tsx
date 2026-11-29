@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Plus, Save, Trash2 } from "lucide-react";
+import { Save, Trash2 } from "lucide-react";
 import {
   getInventoryStockItems, getOptionStockRequirements, saveOptionStockRequirements,
   type InventoryStockItem, type OptionStockRequirement,
@@ -56,8 +56,7 @@ export function OptionStockRequirementsEditor({ optionId }: { optionId: string }
         </div>;
       })}
       <div className="option-stock-add">
-        <SelectField label="افزودن ماده اولیه" value="" onChange={e=>{if(e.target.value)setDrafts(current=>[...current,{stock_item_id:e.target.value,quantity:"1",waste_percent:"0"}]);}} options={[{value:"",label:"انتخاب ماده اولیه"},...available.map(x=>({value:x.id,label:`${x.name} · ${x.base_unit.name}`}))]}/>
-        <Button size="sm" variant="secondary" disabled={!available.length} onClick={()=>{const next=available[0];if(next)setDrafts(current=>[...current,{stock_item_id:next.id,quantity:"1",waste_percent:"0"}]);}}><Plus size={14}/> افزودن سریع</Button>
+        <SelectField label="افزودن ماده اولیه" value="" onChange={e=>{if(e.target.value)setDrafts(current=>[...current,{stock_item_id:e.target.value,quantity:"1",waste_percent:"0"}]);}} options={[{value:"",label:available.length?"انتخاب ماده اولیه":"ماده اولیه دیگری موجود نیست"},...available.map(x=>({value:x.id,label:x.name+" · "+x.base_unit.name}))]}/>
       </div>
       <div className="option-stock-actions"><Button size="sm" variant="primary" disabled={saving} onClick={()=>void save()}><Save size={14}/>{saving?"در حال ذخیره...":"ذخیره مصرف مواد"}</Button>{message?<small className="option-stock-success">{message}</small>:null}{error?<small className="option-stock-error">{error}</small>:null}</div>
     </>}
