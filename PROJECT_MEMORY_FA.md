@@ -837,3 +837,11 @@ Migration 023 دو جدول pos_sms_marketing_campaigns و pos_sms_marketing_cam
 - build/typecheck و تست مرورگر اجرا نشده‌اند؛ فاز مدیریت سفارش باز است.
 
 - اصلاح تکمیلی: retry جزئیات با شناسه درخواست کنترل می‌شود تا اگر اپراتور هم‌زمان سفارش دیگری را باز کند، پاسخ دیررس سفارش قبلی روی جزئیات سفارش جدید ننشیند. commit: `bda85a7e2eef1f12a30afed8344a754d11c9f1fb`.
+
+
+## BLOCKER-STOREFRONT-PUBLIC-IDENTITY-01 (2026-11-29)
+- پیاده‌سازی storefront واقعی متوقف شد تا قرارداد هویت عمومی فروشگاه تعیین شود. در schema فعلی برای `pos_businesses`/`pos_branches` شناسه عمومی UUID وجود دارد، اما فیلد slug یا دامنه storefront وجود ندارد؛ مسیر فعلی scope مدیریتی از هدرهای `X-Business-ID` و `X-Branch-ID` استفاده می‌کند.
+- ایجاد سفارش فعلی به `AuthenticatedPrincipal` با `userId` نیاز دارد و `IdempotencyService` نیز actor معتبر اجباری می‌خواهد. endpointهای سفارش فعلی session و permission می‌خواهند؛ حذف middleware به‌تنهایی مسیر امن سفارش مهمان ایجاد نمی‌کند.
+- پیش از public checkout باید تصمیم مالک درباره آدرس عمومی فروشگاه و مدل شعبه مشخص شود؛ سپس قرارداد actor سیستمی/مهمان، محدودیت سوءاستفاده، توکن پیگیری و سیاست پذیرش/پرداخت در محل در Backend پیاده‌سازی و تست شود. تا آن زمان endpoint عمومی یا دور زدن احراز هویت اضافه نشود.
+- شواهد: `ORDER_LIFECYCLE_STOREFRONT_V3.md`، `design/STOREFRONT_AND_PUBLIC_CHECKOUT_UX_V3_FA.md`، `OrderService::create()`، `IdempotencyService::execute()` و routeهای `v3/backend/public/index.php` در HEAD مورخ 2026-11-29.
+- وضعیت: مانع تصمیم معماری/محصول؛ هیچ public storefront یا checkout ساخته نشده است.
