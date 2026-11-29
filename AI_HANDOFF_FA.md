@@ -1601,3 +1601,14 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - No PHP lint, contract workflow, DB migration or HTTP integration has run. The route is coded but cannot accept live guest orders while checkout_enabled remains 0.
 
 - Public guest checkout requires a 32–128 character URL-safe Idempotency-Key (minimum 32 chars) before it reaches the shared OrderService. Changing storefront domain/branch resets `checkout_enabled=0`.
+
+
+## Branch business hours and channel acceptance — 2026-11-29
+- Migration `031_branch-channel-business-hours.sql` adds branch-scoped weekly schedules, date exceptions, and temporary channel overrides. It adds a unique `(id,business_id)` key on `pos_branches` so composite FKs enforce tenant/branch consistency.
+- Weekly schedule JSON shape: `{ "pos": { "1": [{"open":"09:00","close":"17:00"}] }, "storefront": { "1": [...] } }`; ISO weekdays 1..7; up to four non-overlapping same-day windows; overnight intervals are intentionally rejected. Missing days/channels are closed.
+- API: GET `/api/v1/business-hours`; PUT `/api/v1/business-hours/weekly` with `weekly_schedule`; PUT `/api/v1/business-hours/exceptions` with `channel,date,is_closed,windows?,note?`; PUT `/api/v1/business-hours/override` with `channel,state,duration_minutes` (1..1440). All routes require session + `settings.manage` in active branch; writes also require CSRF and Same-Origin.
+- Evaluation uses branch timezone, falling back to business timezone. A valid active temporary override takes precedence, then date exception, then weekly schedule. All missing/invalid schedule paths fail closed.
+- `PublicStorefrontOrderController` now calls `BusinessHoursService::isOpen(scope,'storefront')` before rate-limit/order creation and returns 409 when closed. The separate `checkout_enabled=0` kill switch remains mandatory and unchanged.
+- Static guard: `scripts/check-v3-business-hours-contract.php`, added to `.github/workflows/v3-backend-validation.yml`.
+- Frontend BusinessSettingsWorkspace remains a preview and is not connected to this API yet. Do not claim user-configurable hours are complete until UI wiring is implemented.
+- No PHP lint, contract execution, migration, MySQL/MariaDB integration or HTTP/DST test has been run for this batch.
