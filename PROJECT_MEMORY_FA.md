@@ -977,3 +977,5 @@ Migration 023 دو جدول pos_sms_marketing_campaigns و pos_sms_marketing_cam
 - static guard جدید `scripts/check-v3-storefront-guest-checkout-contract.php` به backend workflow افزوده شده است.
 - هیچ تست PHP/HTTP یا اجرای migration انجام نشده است. Endpoint کدنویسی و ثبت شده اما operational checkout محسوب نمی‌شود تا gate و policyها تکمیل شوند.
 - commits: `4bb14814b87ba667f9a60d130ac6228619dc835c`, `f91ac088ae9e79ad68eaf9d2f8f0dfab7e8fdade`, `481f8d49724c6bdbae764a9cf0ca190b4f7c6ff5`, `7419431525fb4bc9ca96b21fdef8d8b62f7552f7`, `3fca72a977c970414324beb174b46cdb6bdc35f7`, `cdd3b023922ed0e188a251d5f27f140141acd698`, `6127a1bc9010d6312f3deccee1a2bead6cfe39fe`, `7b7b8fae63cb5afee3c5f12df4f0000e076005bf`, `ebca9377424eefa79a0881fd8a2f6bebbb747472`, `160a154ba552fcfdd4e2224366e757c2f3f47ddc`.
+
+- تکمیل route ثبت سفارش مهمان: کلید Idempotency در public controller حداقل ۳۲ کاراکتر تصادفی URL-safe می‌خواهد تا guest scope مشترک شعبه با کلید قابل حدس قابل سوءاستفاده نباشد. تغییر دامنه/شعبه در StorefrontSettingsService نیز `checkout_enabled=0` را reset می‌کند.
