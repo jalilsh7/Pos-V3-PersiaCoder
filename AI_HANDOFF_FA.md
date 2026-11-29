@@ -1571,3 +1571,14 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - contract check `scripts/check-v3-storefront-rate-limit-contract.php` به workflow backend افزوده شده است.
 - هنوز PHP lint، اجرای static check و migration DB انجام نشده‌اند. GitHub workflow همچنان manual-dispatch است و از ابزار فعلی قابل dispatch نیست.
 - commitهای بسته: `b6619ed828368a0e268afce92fa67c06ca61c2d5`, `ce226399a06d0048ba7abb6900e827a57bb91878`, `2c67bb4a8a176adeee1a3da272e5cce84ab6876a`, `dc3dd1eda375b6ce1a231eeb7fcda0124729d760`, `ef46dea8c1263c6ddb545547571db35277bed4f0`.
+
+
+## Guest order tracking endpoint — 2026-11-29
+- `PublicStorefrontController` اکنون `StorefrontRateLimiter` را با application key راه‌اندازی می‌کند؛ public tracking به scope دامنه/شعبه verified/enabled محدود است.
+- route `GET /api/v1/storefront/order-tracking` از header `X-Storefront-Tracking-Token` توکن ۴۳ کاراکتری base64url می‌گیرد؛ توکن در URL قرار نمی‌گیرد.
+- قبل از lookup توکن، دامنه و شعبه فعال از Host resolve می‌شوند و rate limit با REMOTE_ADDR اجرا می‌شود. سپس token hash فقط در همان business/branch جست‌وجو می‌شود.
+- خروجی tracking شامل وضعیت سفارش، مبلغ‌ها، fulfillment و اقلام است؛ recipient name/phone/address در response نیست.
+- Controller به application key نیاز دارد و public/index.php آن را از configuration پاس می‌دهد.
+- مهم: توکن خام در جدول guest access ذخیره نمی‌شود. پاسخ idempotency سفارش با AES-256-GCM رمزگذاری می‌شود؛ replay همان token را از ciphertext authenticated برمی‌گرداند.
+- قرارداد استاتیک جدید `scripts/check-v3-storefront-guest-tracking-contract.php` به backend workflow افزوده شده. هنوز اجرا نشده است.
+- migration 029، PHP lint و HTTP integration هنوز اجرا نشده‌اند. این tracking route، route ایجاد سفارش نیست؛ checkout عمومی همچنان ساخته/فعال نشده.
