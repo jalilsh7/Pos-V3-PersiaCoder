@@ -2038,3 +2038,7 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 - [ ] policy ساعت کاری/fulfillment و پرداخت آنلاین.
 
 نکته: هیچ endpoint عمومی ثبت سفارش در این مرحله فعال نشده است؛ idempotency به‌تنهایی کنترل abuse یا authorization محسوب نمی‌شود.
+
+- [x] Refactor اولیه OrderService/OrderRepository برای actor nullable در سفارش مهمان؛ فقط storefront مجاز است، branch context اجباری است و اتصال customer_id موجود برای مهمان رد می‌شود.
+- [ ] افزودن guest identity snapshot امن (نام/تلفن برای pickup و delivery) و tracking token غیرقابل حدس.
+- [ ] rate limiting/anti-abuse پیش از ایجاد route عمومی.
