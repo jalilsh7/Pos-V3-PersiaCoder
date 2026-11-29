@@ -1,4 +1,4 @@
-import { StrictMode } from "react";
+import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app/App";
 import { PublicStorefrontEntry } from "./features/storefront/PublicStorefrontEntry";
@@ -12,7 +12,6 @@ function Root() {
   return showAdmin ? <App /> : <PublicStorefrontEntry onAdminFallback={() => setShowAdmin(true)} />;
 }
 
-import { useState } from "react";
 
 createRoot(root).render(
   <StrictMode>
