@@ -2045,3 +2045,15 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 
 - [ ] اتصال limiter به route عمومی پس از طراحی دقیق Host-to-branch scope و پیش از هر write.
 - [ ] اجرای migration 028 و contract guard در CI.
+
+
+### هویت مهمان و رهگیری سفارش — 2026-11-29
+- [x] ثبت snapshot نام/تلفن برای سفارش storefront؛ takeaway و delivery مجازند و اطلاعات تماس اجباری است.
+- [x] توکن ۲۵۶ بیتی تصادفی با ذخیره hash و TTL سی‌روزه؛ امکان revoke در DB.
+- [x] route رهگیری با header اختصاصی، scope دامنه/شعبه verified، و rate limit.
+- [x] پاسخ رهگیری بدون افشای شماره تماس و آدرس.
+- [x] static contract check در backend workflow.
+- [ ] اجرای migration 029، PHP lint، contract workflow و تست HTTP tenant isolation.
+- [ ] route عمومی ایجاد سفارش و اتصال کامل Rate Limit قبل از هر write.
+- [ ] policy ساعت کاری، دسترس‌پذیری، رزرو موجودی و payment verification.
+- وضعیت: رهگیری مهمان پیاده شده اما runtime validation نشده؛ سفارش‌گیری عمومی همچنان فعال نیست.
