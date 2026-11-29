@@ -21,6 +21,7 @@ final readonly class PublicStorefrontOrderController
     public function __construct(
         private PDO $connection,
         private OrderService $orders,
+        private BusinessHoursService $businessHours,
         string $applicationKey,
     ) {
         $this->rateLimiter = new StorefrontRateLimiter($this->connection, $applicationKey);
@@ -86,6 +87,10 @@ final readonly class PublicStorefrontOrderController
             (int) $storefront['branch_id'],
             (string) $storefront['branch_public_id'],
         );
+        if (!$this->businessHours->isOpen($scope, 'storefront')) {
+            throw new HttpException(409, 'storefront_closed', 'در حال حاضر امکان ثبت سفارش اینترنتی برای این شعبه فعال نیست.');
+        }
+
         $remoteIp = $request->attribute('remote_ip');
         $remoteIp = is_string($remoteIp) ? $remoteIp : '';
         $this->rateLimiter->consume($scope, $remoteIp, 'order');
