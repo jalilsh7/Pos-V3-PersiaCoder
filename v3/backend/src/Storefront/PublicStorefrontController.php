@@ -293,7 +293,7 @@ final readonly class PublicStorefrontController
         }
 
         $orderQuery = $this->connection->prepare(
-            'SELECT o.public_id, o.order_number, o.order_status, o.payment_status,
+            'SELECT o.id AS internal_order_id, o.public_id, o.order_number, o.order_status, o.payment_status,
                     o.currency_code, o.subtotal_amount, o.tax_amount, o.delivery_fee_amount,
                     o.total_amount, o.created_at, o.accepted_at,
                     f.method AS fulfillment_method, f.status AS fulfillment_status,
@@ -323,17 +323,13 @@ final readonly class PublicStorefrontController
             'SELECT product_name_snapshot, variant_name_snapshot, quantity, line_total_amount
              FROM pos_order_items
              WHERE business_id = :business_id AND branch_id = :branch_id
-               AND order_id = (
-                   SELECT id FROM pos_orders
-                   WHERE business_id = :business_id AND branch_id = :branch_id
-                     AND public_id = :order_public_id LIMIT 1
-               )
+               AND order_id = :order_id
              ORDER BY id ASC'
         );
         $itemsQuery->execute([
             'business_id' => (int) $storefront['business_id'],
             'branch_id' => (int) $storefront['branch_id'],
-            'order_public_id' => (string) $order['public_id'],
+            'order_id' => (int) $order['internal_order_id'],
         ]);
 
         return Response::success([
