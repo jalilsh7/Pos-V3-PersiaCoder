@@ -1458,3 +1458,11 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - migration 026_storefront-domain-branch-binding.sql زیرساخت pos_storefronts را ایجاد می‌کند و FK مرکب (business_id, branch_id) را به pos_branches می‌بندد.
 - ادامه توسعه: مدیریت دامنه/شعبه در پنل storefront، صدور و نمایش challenge یک‌باره و verification DNS، resolver امن Host به storefront تأییدشده، public catalog فقط با اقلام فعال/قابل فروش، guest checkout با actor و idempotency امن، token پیگیری و rate limit، اتصال UI فروشگاه به API و مشاهده سفارش در POS.
 - هیچ endpoint عمومی checkout تا زمان پیاده‌سازی کنترل‌های امنیتی و تست جریان کامل اضافه نشود. وضعیت فاز فروشگاه همچنان باز است.
+
+
+## ادامه پیاده‌سازی storefront (2026-11-29)
+- Backend settings: `StorefrontSettingsService` و `StorefrontSettingsController`; routes: GET/PUT `/api/v1/storefront/settings`, POST `/api/v1/storefront/settings/verify-domain`. همه با session + `storefront.manage`; write routes با CSRF و origin guard.
+- UI در `v3/frontend/src/features/storefront/StorefrontWorkspace.tsx` دیگر demo cart نیست؛ فرم واقعی ثبت دامنه، انتخاب شعبه فعال، نمایش DNS TXT challenge و درخواست verify را دارد.
+- `pos_storefronts` domain challenge را به صورت hash نگه می‌دارد. ذخیره مجدد challenge قبلی را باطل و storefront را disabled می‌کند.
+- Important: do not expose public checkout until host resolver trusts only verified domain, TLS is provisioned, branch/business scope is resolved server-side, guest actor/idempotency/tracking/rate limits are implemented, and integration tests pass.
+- Not verified yet: migration execution, PHP lint, TS build, DNS integration, TLS, public order path.
