@@ -1474,3 +1474,12 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - `storefront.manage` در migration 003 وجود دارد؛ API signatures و UI component exports/props متنی تطبیق داده شدند.
 - commits: `2a8564c0918f253bccdfab0d5b9f43f8450ba643`, `8a9b1d3c115e3aa411676d77f64459df5e6e7cc0`.
 - هیچ تست/بیلدی اجرا نشده است. CI workflows فعلی فقط دستی (`workflow_dispatch`) هستند؛ امکان dispatch از اتصال فعلی فراهم نبود. قبل از public resolver باید migration و backend/frontend validation اجرا و سپس DNS/TLS واقعی تست شوند.
+
+
+## آخرین نقطه توسعه فروشگاه عمومی (2026-11-29)
+- `v3/backend/src/Storefront/PublicStorefrontController.php` اضافه شده و route عمومی `GET /api/v1/storefront/catalog` در `v3/backend/public/index.php` به آن وصل شده است.
+- resolver از Host header استفاده می‌کند و تنها رکوردی را می‌پذیرد که دامنه‌اش exact-match، DNS verified و `is_enabled=1` باشد. branch باید فعال باشد. tenant/branch هرگز از پارامتر عمومی دریافت نمی‌شود.
+- فعلاً فقط دسته‌های فعال و محصولات فعال و آرشیونشده (حداکثر 500) با شناسه، نام، نوع و قیمت پایه و دسته برگردانده می‌شوند. SKU برگردانده نمی‌شود. تصاویر، variants، add-ons، ساعات، سفارش‌گیری، guest checkout و tracking هنوز ساخته نشده‌اند.
+- `is_enabled` در migration 026 پیش‌فرض صفر است. DNS TXT به‌تنهایی TLS را اثبات نمی‌کند؛ storefront نباید پیش از گواهی TLS و تنظیمات وب‌سرور عمومی فعال شود. فعلاً مسیر عمومی برای رکورد غیرفعال 404 می‌دهد.
+- commits: `dcbc8e9b714a5eba4b79ebf24607cd64385019ee`, `245c7f895c21af240e4d28cf33da5d0147e67cfe`.
+- هیچ تست/بیلد اجرا نشده است؛ اتصال فعلی امکان dispatch کردن workflowهای دستی را ندارد.
