@@ -874,3 +874,11 @@ Migration 023 دو جدول pos_sms_marketing_campaigns و pos_sms_marketing_cam
 - یک خطر مهم در UPSERT اولیه کشف و رفع شد: اکنون ردیف همان business با قفل تراکنشی update می‌شود و دامنه متعلق به business دیگر با conflict رد می‌شود.
 - commits: `eef2ef8`, `96b6d17`, `c529528`, `6f655c6`, `c2db8d7`, `1d175d2`, `60c9b9c`, `edf336a`.
 - محدودیت: هنوز build/typecheck، PHP lint، اجرای migration، تست DNS و تست مجوزها انجام نشده‌اند. اتصال دامنه در وب‌سرور/TLS، public host resolver، منوی واقعی و guest checkout باقی است. فاز storefront باز می‌ماند.
+
+
+## ممیزی اصلاحی storefront settings — 2026-11-29
+- در ممیزی قراردادهای Backend، خطای نحوی در catch مربوط به `Throwable` در `StorefrontSettingsService.php` پیدا و اصلاح شد؛ همچنین تأیید DNS اکنون فقط در صورت تطابق هم‌زمان business، دامنه و hash همان challenge بررسی‌شده ثبت می‌شود تا challenge قدیمی نتواند challenge جدید را تأیید کند.
+- migration 026 ابتدا index مرکب `uq_pos_branches_business_id_id` را دوباره ایجاد می‌کرد، در حالی که همین index از migration 005 وجود دارد. دستور تکراری حذف شد تا اجرای migration روی نصب‌های جدید به duplicate key name برخورد نکند.
+- مجوز `storefront.manage` در migration 003 تعریف و به نقش‌های پایه متصل است. امضای `Request::header/json/attribute` و `Response::success` با controller هم‌خوان است؛ exportها و props کنترل‌های UI با `shared/ui/index.ts`, `form-controls.tsx` و `primitives.tsx` تطبیق داده شد.
+- commits: `2a8564c0918f253bccdfab0d5b9f43f8450ba643`, `8a9b1d3c115e3aa411676d77f64459df5e6e7cc0`.
+- محدودیت اعتبارسنجی: workflowهای backend/database/frontend در repo فقط `workflow_dispatch` دارند و از این محیط امکان dispatch در دسترس نبود. PHP lint، typecheck، build و اجرای واقعی migration هنوز انجام نشده‌اند؛ هیچ PASS یا پایان فاز اعلام نمی‌شود.
