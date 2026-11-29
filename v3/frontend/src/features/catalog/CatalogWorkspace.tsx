@@ -18,6 +18,7 @@ import { Button, SelectField, StatusBadge, Surface, TextField } from "../../shar
 import "./catalog.css";
 import { CatalogOptionsEditor } from "./CatalogOptionsEditor";
 import { ProductRecipeEditor } from "./ProductRecipeEditor";
+import { OptionStockRequirementsEditor } from "./OptionStockRequirementsEditor";
 
 const money = (value: number) => new Intl.NumberFormat("fa-IR").format(value);
 const normalizeDigits = (value: string) => value
@@ -367,7 +368,7 @@ export function CatalogWorkspace() {
             {loadingDetail ? <div className="catalog-no-options">در حال دریافت جزئیات...</div> : selectedDetail?.option_groups.length ? selectedDetail.option_groups.map((group) => (
               <section className="catalog-option-group" key={group.id}>
                 <div><strong>{group.name}</strong><StatusBadge variant={group.is_required || group.is_required_default ? "warning" : "neutral"}>{group.is_required || group.is_required_default ? "اجباری" : "اختیاری"}</StatusBadge><small>{group.selection_type === "multiple" ? "چندانتخابی" : "تک‌انتخابی"}</small></div>
-                {group.options.filter((option) => option.is_active).map((option) => <div className="catalog-option" key={option.id}><span>{option.name}</span><b>{option.price_delta_amount ? `${option.price_delta_amount > 0 ? "+" : ""}${money(option.price_delta_amount)} تومان` : "بدون هزینه"}</b></div>)}
+                {group.options.filter((option) => option.is_active).map((option) => <div className="catalog-option" key={option.id}><span>{option.name}</span><b>{option.price_delta_amount ? `${option.price_delta_amount > 0 ? "+" : ""}${money(option.price_delta_amount)} تومان` : "بدون هزینه"}</b><OptionStockRequirementsEditor optionId={option.id} /></div>)}
               </section>
             )) : <div className="catalog-no-options">برای این محصول گروه گزینه‌ای تعریف نشده است.</div>}
             {selectedDetail?.variants.length ? (
