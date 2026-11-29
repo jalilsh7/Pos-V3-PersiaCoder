@@ -98,6 +98,43 @@ final readonly class OrderInventoryLifecycleService
                 ];
             }
         }
+        // Selected add-ons may consume stock even when the base product has no recipe.
+        // Resolve only options persisted on this order item; client-supplied quantities are never trusted.
+        $optionRequirements = $this->db->prepare(
+            'SELECT oio.order_item_id, osr.stock_item_id, si.base_unit_id,
+                    CAST(ROUND(CAST(osr.quantity AS DECIMAL(18,6))
+                      * (1 + CAST(osr.waste_percent AS DECIMAL(7,4)) / 100)
+                      * CAST(oio.quantity AS DECIMAL(12,3))
+                      * CAST(oi.quantity AS DECIMAL(12,3)), 6) AS DECIMAL(18,6)) AS required_qty
+             FROM pos_order_item_options oio
+             INNER JOIN pos_order_items oi
+               ON oi.id = oio.order_item_id AND oi.business_id = oio.business_id AND oi.branch_id = oio.branch_id
+             INNER JOIN pos_option_stock_requirements osr
+               ON osr.business_id = oio.business_id AND osr.option_id = oio.option_id AND osr.is_active = 1
+             INNER JOIN pos_stock_items si
+               ON si.business_id = osr.business_id AND si.id = osr.stock_item_id AND si.is_active = 1
+             WHERE oio.business_id = :business_id AND oio.branch_id = :branch_id AND oi.order_id = :order_id
+             ORDER BY osr.stock_item_id, oio.order_item_id, oio.id, osr.id'
+        );
+        $optionRequirements->execute([
+            'business_id' => $businessId, 'branch_id' => $branchId, 'order_id' => $orderId,
+        ]);
+        foreach ($optionRequirements->fetchAll(PDO::FETCH_ASSOC) as $line) {
+            $stockId = (int) $line['stock_item_id'];
+            $requirements[$stockId] ??= ['base_unit_id' => (int) $line['base_unit_id'], 'qty' => '0', 'items' => []];
+            $sum = $this->db->prepare(
+                'SELECT CAST(CAST(:a AS DECIMAL(18,6)) + CAST(:b AS DECIMAL(18,6)) AS DECIMAL(18,6))'
+            );
+            $sum->execute(['a' => $requirements[$stockId]['qty'], 'b' => (string) $line['required_qty']]);
+            $requirements[$stockId]['qty'] = (string) $sum->fetchColumn();
+            $requirements[$stockId]['items'][] = [
+                'order_item_id' => (int) $line['order_item_id'],
+                'version_id' => null,
+                'quantity' => (string) $line['required_qty'],
+                'allocated' => '0',
+            ];
+        }
+
         if ($requirements === []) return;
 
         $channelQuery = $this->db->prepare(
@@ -201,11 +238,13 @@ final readonly class OrderInventoryLifecycleService
                     $sourceRemaining = $this->decimalSubtract($source['quantity'], $source['allocated']);
                     $sourceAllocation = $this->decimalMin($sourceRemaining, $takeRemaining);
                     if ($this->decimalCompare($sourceAllocation, '0') <= 0) continue;
-                    $snapshot->execute([
-                        'business'=>$businessId,'branch'=>$branchId,'order_item'=>$source['order_item_id'],
-                        'version'=>$source['version_id'],'item'=>$stockId,'location'=>$locationId,
-                        'qty'=>$sourceAllocation,'cost'=>(string)$row['average_unit_cost'],
-                    ]);
+                    if ($source['version_id'] !== null) {
+                        $snapshot->execute([
+                            'business'=>$businessId,'branch'=>$branchId,'order_item'=>$source['order_item_id'],
+                            'version'=>$source['version_id'],'item'=>$stockId,'location'=>$locationId,
+                            'qty'=>$sourceAllocation,'cost'=>(string)$row['average_unit_cost'],
+                        ]);
+                    }
                     $requirements[$stockId]['items'][$sourceIndex]['allocated'] = $this->decimalAdd($source['allocated'], $sourceAllocation);
                     $takeRemaining = $this->decimalSubtract($takeRemaining, $sourceAllocation);
                 }
@@ -238,7 +277,16 @@ final readonly class OrderInventoryLifecycleService
                  LIMIT 1'
             );
             $tracked->execute(['business'=>$businessId,'branch'=>$branchId,'order'=>$orderId]);
-            if ($tracked->fetchColumn() !== false) {
+            $optionTracked = $this->db->prepare(
+                'SELECT 1 FROM pos_order_item_options oio
+                 INNER JOIN pos_order_items oi ON oi.id=oio.order_item_id
+                   AND oi.business_id=oio.business_id AND oi.branch_id=oio.branch_id
+                 INNER JOIN pos_option_stock_requirements osr ON osr.business_id=oio.business_id
+                   AND osr.option_id=oio.option_id AND osr.is_active=1
+                 WHERE oio.business_id=:business AND oio.branch_id=:branch AND oi.order_id=:order LIMIT 1'
+            );
+            $optionTracked->execute(['business'=>$businessId,'branch'=>$branchId,'order'=>$orderId]);
+            if ($tracked->fetchColumn() !== false || $optionTracked->fetchColumn() !== false) {
                 throw new HttpException(409, 'stock_reservation_missing', 'برای این سفارش رسپی ثبت شده اما رزرو مواد اولیه پیدا نشد؛ تکمیل سفارش متوقف شد.');
             }
             return;
