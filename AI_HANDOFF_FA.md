@@ -1547,3 +1547,13 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - گام فنی پیشنهادی: جداسازی هسته محاسبه قیمت/اعتبارسنجی اقلام و ساخت snapshot سفارش از احراز هویت؛ حفظ همان هسته برای POS و storefront. برای مهمان، idempotency مستقل بر اساس tenant/branch و request fingerprint و کلید تصادفی، همراه rate limit و محافظت abuse طراحی شود.
 - قبل از checkout باید policy ساعات کاری، نوع دریافت، guest contact/address validation، وضعیت ابتدایی سفارش، رزرو/لغو موجودی و تعامل با پرداخت روشن باشد. تا آن زمان endpoint سفارش عمومی فعال نشود.
 - آخرین commit UI عمومی پس از اصلاح فیلتر دسته‌های تو در تو: `7409504be3e0867253c68bfee0fb31cb3abb8022`.
+
+
+## زیرساخت guest idempotency (2026-11-29)
+- `IdempotencyService::execute()` اکنون `?int $actorUserId` می‌گیرد. شرط اعتبارسنجی باید دقیقاً null را بپذیرد و actor غیرnull کمتر از 1 را رد کند.
+- scope hash authenticated همان `sha256(actor:business:branch)` باقی مانده؛ guest برابر `sha256(guest:business:branch)` است. key خام ذخیره نمی‌شود و SHA-256 key ذخیره می‌شود.
+- `IdempotencyRepository::createOrLock()` actor nullable را insert می‌کند.
+- migration `027_guest-idempotency-scope.sql`: drop unique قدیمی، nullable کردن actor_user_id، unique جدید روی business_id/scope_hash/endpoint_code/key_hash. FK actor nullable همچنان معتبر است.
+- static contract check `scripts/check-v3-guest-idempotency-contract.php` به `.github/workflows/v3-backend-validation.yml` افزوده شده.
+- هیچ endpoint مهمان به این سرویس متصل نشده. پیش از public checkout باید rate limit/anti-abuse، actor nullable در order repository و audit، tracking token، ساعت/fulfillment policy و payment verification پیاده شود.
+- تغییرات هنوز lint/CI/DB migration runtime نشده‌اند.
