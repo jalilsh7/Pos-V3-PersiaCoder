@@ -46,8 +46,15 @@ final readonly class PublicStorefrontOrderController
             throw new HttpException(400, 'storefront_host_invalid', 'درخواست دامنه معتبر ندارد.');
         }
         $host = rtrim($host, '.');
-        if (filter_var($host, FILTER_VALIDATE_IP) !== false || !preg_match('/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/', $host)) {
+        $labels = explode('.', $host);
+        if (filter_var($host, FILTER_VALIDATE_IP) !== false || strlen($host) > 253 || count($labels) < 2) {
             throw new HttpException(400, 'storefront_host_invalid', 'درخواست دامنه معتبر ندارد.');
+        }
+        foreach ($labels as $label) {
+            if ($label === '' || strlen($label) > 63
+                || !preg_match('/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/', $label)) {
+                throw new HttpException(400, 'storefront_host_invalid', 'درخواست دامنه معتبر ندارد.');
+            }
         }
 
         $statement = $this->connection->prepare(
