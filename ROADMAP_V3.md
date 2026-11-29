@@ -2034,16 +2034,16 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 - [ ] اجرای migration و تست database integration در CI.
 - [x] ساخت rate limiter مستقل tenant/branch با HMAC IP، ۸ درخواست/۶۰ ثانیه و block پنج‌دقیقه‌ای؛ هنوز route عمومی به آن متصل نشده.
 - [x] refactor اولیه OrderService/OrderRepository برای actor nullable فقط در کانال storefront و بدون جعل user ID.
-- [ ] public order tracking token و guest privacy.
+- [x] public order tracking token و guest privacy (جزئیات در بسته 2026-11-29).
 - [ ] policy ساعت کاری/fulfillment و پرداخت آنلاین.
 
-نکته: هیچ endpoint عمومی ثبت سفارش در این مرحله فعال نشده است؛ idempotency به‌تنهایی کنترل abuse یا authorization محسوب نمی‌شود.
+نکته تاریخی این بخش: در زمان ثبت این یادداشت route عمومی وجود نداشت. بعداً route ایجاد سفارش اضافه شد، اما با checkout_enabled=0 عمداً غیرقابل استفاده باقی مانده است؛ idempotency به‌تنهایی کنترل abuse یا authorization محسوب نمی‌شود.
 
 - [x] Refactor اولیه OrderService/OrderRepository برای actor nullable در سفارش مهمان؛ فقط storefront مجاز است، branch context اجباری است و اتصال customer_id موجود برای مهمان رد می‌شود.
-- [ ] افزودن guest identity snapshot امن (نام/تلفن برای pickup و delivery) و tracking token غیرقابل حدس.
+- [x] guest identity snapshot امن و tracking token غیرقابل حدس (migration 029).
 - [x] ساخت هسته rate limiting مستقل؛ [ ] اتصال به route عمومی و تست abuse پس از تکمیل Host/branch scope.
 
-- [ ] اتصال limiter به route عمومی پس از طراحی دقیق Host-to-branch scope و پیش از هر write.
+- [x] اتصال limiter به route رهگیری و route ایجاد سفارش با Host-to-branch scope؛ migration 028 هنوز runtime نشده.
 - [ ] اجرای migration 028 و contract guard در CI.
 
 
@@ -2054,9 +2054,9 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 - [x] پاسخ رهگیری بدون افشای شماره تماس و آدرس.
 - [x] static contract check در backend workflow.
 - [ ] اجرای migration 029، PHP lint، contract workflow و تست HTTP tenant isolation.
-- [ ] route عمومی ایجاد سفارش و اتصال Rate Limit پیش از write؛ ابتدا policy ساعت کاری، availability و fulfillment باید تکمیل شود.
+- [x] route عمومی ایجاد سفارش و اتصال Rate Limit پیش از write؛ route با migration 030 و checkout_enabled=0 عمداً بسته است.
 - [ ] policy ساعت کاری، دسترس‌پذیری، رزرو موجودی و payment verification.
-- وضعیت: رهگیری مهمان پیاده شده اما runtime validation نشده؛ سفارش‌گیری عمومی همچنان فعال نیست.
+- وضعیت: رهگیری مهمان پیاده شده اما runtime validation نشده؛ route سفارش وجود دارد اما checkout_enabled=0 آن را مسدود کرده است.
 
 - [x] رفع wiring constructor در public storefront controller و پاس‌دادن application key از bootstrap.
 - [x] هم‌ترازسازی سقف نام snapshot مهمان با schema و تقویت contract guard.
