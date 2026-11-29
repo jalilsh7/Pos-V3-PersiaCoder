@@ -7,6 +7,11 @@ function formatPrice(value: number): string {
   return new Intl.NumberFormat("fa-IR").format(value) + " تومان";
 }
 
+function formatPriceDelta(value: number): string {
+  if (value === 0) return "بدون تغییر قیمت";
+  return `${value > 0 ? "+" : "−"}${formatPrice(Math.abs(value))}`;
+}
+
 function PublicMenu({ catalog }: { catalog: PublicStorefrontCatalog }) {
   const [activeCategory, setActiveCategory] = useState("all");
   const [search, setSearch] = useState("");
@@ -78,8 +83,32 @@ function PublicMenu({ catalog }: { catalog: PublicStorefrontCatalog }) {
                   <h2>{product.name}</h2>
                   <p>{product.variants.length ? `${product.variants.length.toLocaleString("fa-IR")} تنوع` : "محصول اصلی"}</p>
                   <div className="public-product-card__footer">
-                    <strong>{formatPrice(product.base_price_amount)}</strong>
-                    {product.option_groups.length > 0 ? <span>{product.option_groups.length.toLocaleString("fa-IR")} گروه افزودنی</span> : null}
+                    <strong>قیمت پایه: {formatPrice(product.base_price_amount)}</strong>
+                    {product.variants.length > 0 || product.option_groups.length > 0 ? (
+                      <details className="public-product-card__details">
+                        <summary>مشاهده تنوع‌ها و افزودنی‌ها</summary>
+                        {product.variants.length > 0 ? (
+                          <section>
+                            <strong>تنوع‌ها</strong>
+                            <ul>
+                              {product.variants.map((variant) => (
+                                <li key={variant.id}><span>{variant.name}</span><span>{formatPriceDelta(variant.price_delta_amount)}</span></li>
+                              ))}
+                            </ul>
+                          </section>
+                        ) : null}
+                        {product.option_groups.map((group) => (
+                          <section key={group.id}>
+                            <strong>{group.name}{group.is_required ? " (الزامی)" : ""}</strong>
+                            <ul>
+                              {group.options.map((option) => (
+                                <li key={option.id}><span>{option.name}</span><span>{formatPriceDelta(option.price_delta_amount)}</span></li>
+                              ))}
+                            </ul>
+                          </section>
+                        ))}
+                      </details>
+                    ) : null}
                   </div>
                 </div>
               </article>
