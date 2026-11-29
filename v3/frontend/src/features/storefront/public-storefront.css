@@ -39,3 +39,11 @@
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 @media (max-width: 850px) { .public-storefront__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .public-storefront__toolbar { align-items: stretch; flex-direction: column; } .public-storefront__search input { width: 100%; } }
 @media (max-width: 560px) { .public-storefront__header { min-height: 64px; padding: 10px 16px; } .public-storefront__branch { max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .public-storefront__hero { padding: 42px 18px; } .public-storefront__hero p { font-size: 11px; } .public-storefront__catalog { width: calc(100% - 28px); margin-top: 22px; } .public-storefront__categories { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; } .public-storefront__categories button { flex: 0 0 auto; } .public-storefront__grid { grid-template-columns: 1fr; gap: 13px; } .public-product-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); } .public-product-card__image { height: 100%; min-height: 132px; } .public-product-card__body { display: flex; flex-direction: column; justify-content: center; padding: 12px; } .public-product-card__footer { align-items: flex-start; flex-direction: column; gap: 6px; } }
+
+.public-product-card__details { flex-basis: 100%; margin-top: 8px; color: var(--muted); font-size: 10px; }
+.public-product-card__details summary { width: fit-content; color: var(--brand); cursor: pointer; font-weight: 800; }
+.public-product-card__details section { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); }
+.public-product-card__details section > strong { display: block; margin-bottom: 6px; color: var(--ink); font-size: 10px; }
+.public-product-card__details ul { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.public-product-card__details li { display: flex; justify-content: space-between; gap: 10px; }
+.public-product-card__details li span:last-child { direction: ltr; text-align: left; white-space: nowrap; }
