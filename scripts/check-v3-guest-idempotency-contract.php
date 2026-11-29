@@ -42,9 +42,11 @@ $createStart = strpos($orderService, 'public function create(');
 $createEnd = strpos($orderService, 'public function transition(', $createStart === false ? 0 : $createStart);
 $createMethod = $createStart === false || $createEnd === false ? '' : substr($orderService, $createStart, $createEnd - $createStart);
 $assert(str_contains($createMethod, '?AuthenticatedPrincipal $actor'), 'Shared order creation must accept a nullable principal.');
+$assert(str_contains($createMethod, 'branch_context_required'), 'Order creation must require an explicit branch scope.');
+$assert(str_contains($createMethod, 'guest_customer_link_forbidden'), 'Guest payloads must not attach an arbitrary existing customer.');
 $assert(str_contains($createMethod, $guestChannelGuard), 'Anonymous order creation must be restricted to storefront channel.');
 $assert(str_contains($createMethod, '$actor?->userId'), 'Guest order idempotency/audit must use a nullable actor ID.');
 $assert(!str_contains($createMethod, '$actor->userId'), 'Guest order creation must not dereference a nullable actor.');
 $assert(str_contains($orderRepository, '?int $actorUserId'), 'Order repository actor references must be nullable for guest orders.');
 
-echo "V3 guest idempotency contract checks passed.\\n";
+echo "V3 guest idempotency contract checks passed.\n";
