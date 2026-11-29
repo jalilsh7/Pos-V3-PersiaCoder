@@ -2033,7 +2033,7 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 - [x] قرارداد static check به Backend workflow اضافه شد.
 - [ ] اجرای migration و تست database integration در CI.
 - [x] ساخت rate limiter مستقل tenant/branch با HMAC IP، ۸ درخواست/۶۰ ثانیه و block پنج‌دقیقه‌ای؛ هنوز route عمومی به آن متصل نشده.
-- [ ] refactor OrderService/OrderRepository برای actor nullable فقط در کانال storefront و بدون جعل user ID.
+- [x] refactor اولیه OrderService/OrderRepository برای actor nullable فقط در کانال storefront و بدون جعل user ID.
 - [ ] public order tracking token و guest privacy.
 - [ ] policy ساعت کاری/fulfillment و پرداخت آنلاین.
 
@@ -2041,7 +2041,7 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 
 - [x] Refactor اولیه OrderService/OrderRepository برای actor nullable در سفارش مهمان؛ فقط storefront مجاز است، branch context اجباری است و اتصال customer_id موجود برای مهمان رد می‌شود.
 - [ ] افزودن guest identity snapshot امن (نام/تلفن برای pickup و delivery) و tracking token غیرقابل حدس.
-- [ ] rate limiting/anti-abuse پیش از ایجاد route عمومی.
+- [x] ساخت هسته rate limiting مستقل؛ [ ] اتصال به route عمومی و تست abuse پس از تکمیل Host/branch scope.
 
 - [ ] اتصال limiter به route عمومی پس از طراحی دقیق Host-to-branch scope و پیش از هر write.
 - [ ] اجرای migration 028 و contract guard در CI.
