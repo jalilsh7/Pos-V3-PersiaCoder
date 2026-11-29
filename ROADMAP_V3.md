@@ -2024,3 +2024,17 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 - `OrderRepository::createOrder()` و `createStatusEvent()` در schema امکان actor nullable دارند، اما امضای repository فعلی actor را اجباری گرفته است. برای checkout مهمان نباید شناسه مدیر/کارمند جعل شود.
 - بسته بعدی باید یک مرز دامنه مشترک برای اعتبارسنجی/قیمت/ساخت سفارش داشته باشد، با دو مسیر هویت: authenticated POS و public guest. idempotency مهمان باید بر اساس business+branch+endpoint+کلید تصادفی و fingerprint امن باشد؛ کلید نباید صرفاً IP باشد.
 - تا تکمیل این refactor و rate limit / privacy / anti-abuse، endpoint عمومی ثبت سفارش ساخته یا فعال نشود.
+
+
+### پیشرفت زیرساخت checkout مهمان — 2026-11-29
+- [x] Idempotency service/repository از actor اختیاری پشتیبانی می‌کنند.
+- [x] برای actor احراز هویت‌شده scope hash قبلی حفظ شده؛ برای مهمان scope hash بر اساس business و branch ایجاد می‌شود.
+- [x] Migration 027 unique key را به (business_id, scope_hash, endpoint_code, key_hash) تغییر می‌دهد و actor_user_id را nullable می‌کند.
+- [x] قرارداد static check به Backend workflow اضافه شد.
+- [ ] اجرای migration و تست database integration در CI.
+- [ ] ساخت rate limiter مستقل tenant/branch و سیاست anti-abuse.
+- [ ] refactor OrderService/OrderRepository برای actor nullable فقط در کانال storefront و بدون جعل user ID.
+- [ ] public order tracking token و guest privacy.
+- [ ] policy ساعت کاری/fulfillment و پرداخت آنلاین.
+
+نکته: هیچ endpoint عمومی ثبت سفارش در این مرحله فعال نشده است؛ idempotency به‌تنهایی کنترل abuse یا authorization محسوب نمی‌شود.
