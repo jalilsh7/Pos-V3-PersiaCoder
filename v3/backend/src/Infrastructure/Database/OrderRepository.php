@@ -138,7 +138,7 @@ final readonly class OrderRepository
         int $subtotal,
         int $tax,
         int $total,
-        int $actorUserId,
+        ?int $actorUserId,
     ): int {
         $statement = $this->connection->prepare(
             "INSERT INTO pos_orders
@@ -275,7 +275,7 @@ final readonly class OrderRepository
         string $toStatus,
         ?string $reasonCode,
         ?string $reasonText,
-        int $actorUserId,
+        ?int $actorUserId,
         string $sourceChannel,
         ?string $idempotencyHash,
     ): void {
