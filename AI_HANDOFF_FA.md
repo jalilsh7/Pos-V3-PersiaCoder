@@ -2,7 +2,7 @@
 
 - برای جلوگیری از اجرای کامل CI بعد از هر commit و حفظ سرعت توسعه، هر سه workflow اعتبارسنجی V3 اکنون فقط با workflow_dispatch اجرا می‌شوند؛ در پایان هر فاز، هر سه workflow به‌صورت دستی اجرا و نتایج ثبت می‌شوند.
 
-آخرین به‌روزرسانی: 2026-11-20  
+آخرین به‌روزرسانی: 2026-11-29  
 مخزن مرجع: `jalilsh7/Pos-V3-PersiaCoder`  
 شاخه اصلی: `main`
 
@@ -1503,3 +1503,39 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - Controller در DI با `PrivateMediaStorage($configuration->privateStoragePath)` ساخته می‌شود.
 - commits: `de53ee1c7c05957edd136304ec4e6822f9d71804`, `ef182e31725acd2c357b9157bd55e6ae1f6a952f`, `12e4c68a3e79a05038c86dd0ad4752ac5f286448`.
 - قبل از release، PHP lint و تست HTTP دسترسی cross-tenant و غیرفعال‌سازی storefront الزامی است. موجودی/orderability همچنان unresolved است.
+
+
+## نقطه تحویل جدید — 2026-11-29
+
+### آخرین کار انجام‌شده
+- مسیر public catalog و media قبلاً در Backend روی main پیاده شده بود؛ Response constructor و PrivateMediaStorage::read با مسیر media سازگارند. DB MIME allowlist دارد و جدول‌های attachment برای هر محصول/دسته یک attachment دارند.
+- صفحه عمومی کاتالوگ در Frontend اضافه شد: `PublicStorefrontEntry.tsx` و `public-storefront.css`. `main.tsx` ابتدا کاتالوگ عمومی را بدون business context درخواست می‌کند و در 404 به App مدیریتی fallback می‌کند.
+- API type/helper کاتالوگ عمومی به `shared/api/client.ts` اضافه شد و CSS به ورودی اصلی متصل است.
+- قیمت‌ها در schema به‌صورت integer TOMAN تعریف شده‌اند؛ صفحه فعلی آن‌ها را با واحد تومان نمایش می‌دهد.
+- هنوز checkout، سبد خرید، ثبت سفارش مهمان، availability معتبر، ساعت کاری، fulfillment، پرداخت و tracking وجود ندارد. پیام عدم دسترسی ثبت سفارش در صفحه نمایش داده می‌شود.
+
+### یافته‌های مهم موجودی
+- متد activeRecipe ابتدا رسپی variant-specific را می‌جوید و در صورت نبودن آن به رسپی عمومی محصول fallback می‌کند.
+- نبود رسپی فعال یعنی قلم untracked؛ در این حالت reservation برای آن قلم ایجاد نمی‌شود.
+- رزرو فقط از انبارهای فعال نوع kitchen/storage همان branch انجام می‌شود؛ موجودی ساده یا business-wide نباید برای storefront استفاده شود.
+- افزودنی‌ها هنوز در محاسبه مصرف رسپی در lifecycle سفارش لحاظ نشده‌اند؛ availability نهایی محصول با option effects نباید جعل شود.
+
+### Commitهای Frontend این بسته
+- `9a2e1fce7188b66b4cd6b046301f262bf577f64`
+- `1352c4535c0265c587481044f2acc69dc6dcb525`
+- `b33f4e3db9987e0ac3869fe47efc0303425a7759`
+- `3aad69f776a99eadb0cfbe2d1036fe82b8f148aa`
+- `112b433129aa8201a8967854a63c397db21b1525`
+- `6d9c9cd882d2408b8755a6c767a00489fa5b28d6`
+
+### تست و محدودیت
+- PHP lint، TypeScript check، production build، migration روی MySQL/MariaDB و تست HTTP tenant isolation در این مرحله اجرا نشده‌اند.
+- GitHub Actions workflowهای مربوطه workflow_dispatch هستند؛ dispatch از ابزار فعلی در دسترس نیست. از auth/permission عبور نکنید و نتیجه را PASS اعلام نکنید.
+
+### بسته بعدی
+1. بازبینی نهایی frontend types/imports و workflow configuration با ابزارهای مجاز.
+2. طراحی availability محافظه‌کارانه بر اساس branch locations و recipe snapshots؛ option inventory gaps صریح بماند.
+3. پیاده‌سازی قرارداد cart/checkout با OrderService مشترک، قیمت و tax سمت سرور، idempotency، guest privacy و rate limit.
+4. بعد از آن ساعات کاری، fulfillment و درگاه پرداخت آنلاین (با provider انتخاب‌شده) پیاده شوند.
+
+**وضعیت پروژه: تکمیل نشده است.**
