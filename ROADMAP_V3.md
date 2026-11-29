@@ -1988,3 +1988,11 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 - [ ] ساعات کاری، روش‌های تحویل، checkout مهمان، پرداخت و tracking.
 - commit: `c93ac1738b66e5eb32c5d7ea9993ab25e8517fa5`.
 - وضعیت: پیاده‌سازی کاتالوگ توسعه یافته اما runtime validation نشده و storefront همچنان غیرفعال پیش‌فرض است.
+
+
+### تصاویر فروشگاه عمومی — 2026-11-29
+- [x] خروجی image URL برای محصول/دسته‌ای که تصویر به آن attach شده است.
+- [x] route عمومی media با بررسی Host، دامنه verified/enabled، branch فعال و attachment به محصول/دسته فعال همان business.
+- [x] خواندن از private storage بدون افشای storage key یا filesystem path.
+- [ ] تست HTTP دسترسی مجاز/غیرمجاز، tenant isolation، cache و PHP lint.
+- commits: `de53ee1c7c05957edd136304ec4e6822f9d71804`, `ef182e31725acd2c357b9157bd55e6ae1f6a952f`, `12e4c68a3e79a05038c86dd0ad4752ac5f286448`.
