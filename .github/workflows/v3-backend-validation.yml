@@ -62,6 +62,8 @@ jobs:
         run: php scripts/check-v3-storefront-guest-checkout-contract.php
       - name: Branch business hours policy contract checks
         run: php scripts/check-v3-business-hours-contract.php
+      - name: Catalog option stock reservation contract checks
+        run: php scripts/check-v3-option-stock-reservation-contract.php
       - name: Legacy SMS parser and National Payamak SmartSMS adapter tests
         run: |
           php v3/backend/tests/Communications/Sms/LegacySmsParserTest.php
