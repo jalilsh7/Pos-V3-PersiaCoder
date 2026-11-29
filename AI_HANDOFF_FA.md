@@ -1620,3 +1620,12 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - API client تایپ‌شده برای خواندن/ذخیره برنامه، exception و override اضافه شد.
 - محدودیت فعلی UI: در هر روز فقط یک بازه زمانی قابل ویرایش است؛ Backend تا چهار بازه غیرهم‌پوشان را می‌پذیرد. UI فعلاً exception با ساعت جایگزین را ایجاد نمی‌کند، فقط تعطیلی کامل.
 - تست typecheck/build مرورگر و API integration هنوز اجرا نشده است.
+
+## Option/add-on stock consumption — 2026-11-30
+- Migration `032_option-stock-requirements.sql` creates `pos_option_stock_requirements`, tenant-scoped by composite FKs to `pos_options(business_id,id)` and `pos_stock_items(business_id,id)`. Each active option can consume one or more stock items; quantity is in the stock item's base unit and waste is a percentage.
+- During reservation, `OrderInventoryLifecycleService` joins persisted `pos_order_item_options` to active option stock requirements and multiplies per-option requirement by persisted option quantity and order-item quantity in SQL DECIMAL arithmetic. These quantities are merged with product/variant recipe requirements by stock item and allocated through the existing locked balance/reservation lifecycle.
+- Option-only source allocations intentionally do not fabricate `recipe_version_id` or insert product recipe snapshot rows. Stock reservation lines remain the authoritative allocation/consumption records.
+- Completion now fails closed if a reservation is missing while either a product recipe or active option stock requirement exists on the order.
+- Static guard: `scripts/check-v3-option-stock-reservation-contract.php`, added to backend validation workflow.
+- IMPORTANT: No option-stock requirement management API/UI exists yet. The migration and reservation consumer are groundwork only; do not describe option stock setup as customer-configurable until management UI/API is implemented.
+- No PHP lint, contract execution, migration, or transactional integration test has been run for this batch.
