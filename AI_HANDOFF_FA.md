@@ -1561,3 +1561,13 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - OrderService::create اکنون principal nullable می‌گیرد؛ null فقط با `source_channel=storefront` پذیرفته می‌شود. branch context الزامی است. Guest نمی‌تواند customer_id انتخاب کند. تمام استفاده‌های actor در این متد با nullsafe operator انجام می‌شود.
 - OrderRepository::createOrder و createStatusEvent actor nullable دارند؛ schema از قبل `created_by` و status event actor را nullable تعریف کرده است. AuditLogService نیز nullable actor را پشتیبانی می‌کند.
 - همچنان route عمومی ایجاد سفارش وجود ندارد. پیش از route باید guest contact snapshot، tracking secret/token، rate limit و anti-abuse پیاده شود.
+
+
+## بسته Rate Limit فروشگاه عمومی — 2026-11-29
+- migration `028_storefront-rate-limits.sql` جدول شمارنده‌های fixed-window را در business/branch/purpose ایجاد می‌کند.
+- کلاس `StorefrontRateLimiter` IP معتبر را از caller می‌گیرد و با HMAC-SHA256 hash می‌کند؛ raw IP ذخیره نمی‌شود. caller باید فقط `REMOTE_ADDR` وب‌سرور را بدهد، نه X-Forwarded-For.
+- سیاست فعلی: ۸ درخواست در ۶۰ ثانیه؛ درخواست نهم باعث ثبت block پنج‌دقیقه‌ای و پاسخ 429 می‌شود. ثبت block commit می‌شود پیش از پرتاب HttpException تا transaction rollback آن را حذف نکند.
+- این کلاس هنوز instantiate/wire نشده و route عمومی سفارش همچنان وجود ندارد؛ بنابراین این بسته به‌تنهایی anti-abuse فعال در production محسوب نمی‌شود.
+- contract check `scripts/check-v3-storefront-rate-limit-contract.php` به workflow backend افزوده شده است.
+- هنوز PHP lint، اجرای static check و migration DB انجام نشده‌اند. GitHub workflow همچنان manual-dispatch است و از ابزار فعلی قابل dispatch نیست.
+- commitهای بسته: `b6619ed828368a0e268afce92fa67c06ca61c2d5`, `ce226399a06d0048ba7abb6900e827a57bb91878`, `2c67bb4a8a176adeee1a3da272e5cce84ab6876a`, `dc3dd1eda375b6ce1a231eeb7fcda0124729d760`, `ef46dea8c1263c6ddb545547571db35277bed4f0`.
