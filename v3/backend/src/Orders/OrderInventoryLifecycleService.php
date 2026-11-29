@@ -362,8 +362,17 @@ final readonly class OrderInventoryLifecycleService
                  LIMIT 1'
             );
             $tracked->execute(['business'=>$businessId,'branch'=>$branchId,'order'=>$orderId]);
-            if ($tracked->fetchColumn() !== false) {
-                throw new HttpException(409, 'stock_reservation_missing', 'برای این سفارش رسپی ثبت شده اما رزرو مواد اولیه پیدا نشد؛ لغو سفارش متوقف شد.');
+            $optionTracked = $this->db->prepare(
+                'SELECT 1 FROM pos_order_item_options oio
+                 INNER JOIN pos_order_items oi ON oi.id=oio.order_item_id
+                   AND oi.business_id=oio.business_id AND oi.branch_id=oio.branch_id
+                 INNER JOIN pos_option_stock_requirements osr ON osr.business_id=oio.business_id
+                   AND osr.option_id=oio.option_id AND osr.is_active=1
+                 WHERE oio.business_id=:business AND oio.branch_id=:branch AND oi.order_id=:order LIMIT 1'
+            );
+            $optionTracked->execute(['business'=>$businessId,'branch'=>$branchId,'order'=>$orderId]);
+            if ($tracked->fetchColumn() !== false || $optionTracked->fetchColumn() !== false) {
+                throw new HttpException(409, 'stock_reservation_missing', 'برای این سفارش رسپی یا افزودنی موجودی‌محور ثبت شده اما رزرو پیدا نشد؛ لغو سفارش متوقف شد.');
             }
             return;
         }
