@@ -11,7 +11,7 @@ final readonly class IdempotencyRepository
 
     /** @return array{id:int,created:bool,request_hash:string,response_status:?int,response_ciphertext:?string,response_nonce:?string,response_tag:?string} */
     public function createOrLock(
-        int $actorUserId,
+        ?int $actorUserId,
         int $businessId,
         ?int $branchId,
         string $scopeHash,
