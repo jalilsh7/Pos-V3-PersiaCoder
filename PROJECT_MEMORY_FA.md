@@ -959,3 +959,11 @@ Migration 023 دو جدول pos_sms_marketing_campaigns و pos_sms_marketing_cam
 - این endpoint فقط رهگیری است؛ route عمومی ایجاد سفارش هنوز اضافه نشده و storefront همچنان پیش‌فرض غیرفعال است.
 - static guard به workflow backend افزوده شده است؛ هنوز lint، تست قراردادی، DB migration یا HTTP integration اجرا نشده‌اند.
 - commits: `3d147d9d6c8fcaa6be59cfef3bd82c22d8c72c75`, `b77a98f0f6c7c9e58f6296814119a1c28f5ecd57`, `d8cd8ca244324fd5c8c9d08e71826092fda3215e`, `c55d3714d2cc16248d250b45772b2e11b4c821b2`, `d7b2e69d95227eb7319847855cbc2ea546026d39`, `b97e2d3c67bc6792c784de87a7bc61d240712a51`, `536d52190b50a07c38293767fdb7ba51b63c89e9`, `01f46d999d12bd26b2361102aee533f67c59754c`, `daa2f0d9a6ae402534b630f8ed2e69a823eb8785`.
+
+
+### اصلاحات تکمیلی رهگیری مهمان — 2026-11-29
+- ایراد نحوی در declaration/constructor کلاس `PublicStorefrontController` که به‌صورت literal `\\n` ذخیره شده بود اصلاح شد.
+- factory در `v3/backend/public/index.php` اکنون application key را به controller می‌دهد؛ این کلید برای HMAC شناسه rate-limit لازم است.
+- طول نام در `GuestOrderAccessService` با سقف ۱۶۰ کاراکتر ستون snapshot هم‌راستا شد (علاوه بر سقف بایت).
+- static contract guard رهگیری مهمان برای این سه مورد تقویت شد. هنوز lint و اجرای guard انجام نشده‌اند.
+- commits: `214aca44031027998e4925732cd5f69d320f1692`, `06125a031aecdcc7c74add5e38c600904f481ee2`, `5834138683b62f1ec82ae816d876006ab5db7cb3`, `13a2dd4b617e99a2eb777ff18a9df97b99989bb6`.
