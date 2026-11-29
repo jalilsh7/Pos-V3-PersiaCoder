@@ -891,3 +891,13 @@ Migration 023 دو جدول pos_sms_marketing_campaigns و pos_sms_marketing_cam
 - این endpoint تا وقتی رکورد فروشگاه از مسیر امن عملیاتی فعال نشود، به‌صورت پیش‌فرض 404 می‌دهد؛ migration مقدار `is_enabled=0` می‌گذارد. DNS verification به‌تنهایی نباید معادل TLS یا انتشار عمومی تلقی شود.
 - commit: `dcbc8e9b714a5eba4b79ebf24607cd64385019ee`; route wiring commit: `245c7f895c21af240e4d28cf33da5d0147e67cfe`.
 - اعتبارسنجی PHP/DB/HTTP هنوز اجرا نشده؛ GitHub connector فعلی endpoint اجرای workflow را ارائه نمی‌کند و workflowهای موجود دستی هستند.
+
+
+### تکمیل کاتالوگ عمومی با variant و افزودنی — 2026-11-29
+- در `PublicStorefrontController::catalog` خروجی محصولات توسعه یافت: variantهای فعال هر محصول با شناسه عمومی، نام و اختلاف قیمت برمی‌گردند.
+- گروه‌های افزودنی متصل به محصول فقط در همان business scope و در صورت فعال بودن گروه برگردانده می‌شوند؛ گزینه‌های فعال هر گروه با اختلاف قیمت ارائه می‌شوند. ترتیب گروه‌ها از `sort_order` رابطه محصول/گروه پیروی می‌کند.
+- فیلدهای شناسه داخلی فقط برای join و نگاشت در حافظه استفاده می‌شوند و در JSON عمومی منتشر نمی‌شوند. شناسه‌های public_id در خروجی استفاده می‌شوند.
+- قرارداد schema با `database/v3/schema.sql` و migrations 006/007 تطبیق متنی شد؛ به‌ویژه `archived_at`, `public_id`, `price_delta_amount`, `is_required`, `is_required_default` و ستون‌های business scope وجود دارند.
+- commit: `c93ac1738b66e5eb32c5d7ea9993ab25e8517fa5`.
+- هنوز تصویر عمومی ارائه نشده، چون فایل‌ها در `PrivateMediaStorage` خارج از document root و خصوصی هستند؛ public media endpoint بدون سیاست انتشار و کنترل دسترسی مناسب ایجاد نمی‌شود. وضعیت موجودی/قابلیت سفارش branch نیز هنوز در کاتالوگ محاسبه نمی‌شود؛ بنابراین این خروجی را نباید به‌عنوان فهرست قطعی اقلام قابل سفارش معرفی کرد.
+- اعتبارسنجی runtime همچنان انجام نشده: PHP lint، اجرای migration، تست SQL/HTTP و build در این محیط در دسترس نیستند.
