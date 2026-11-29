@@ -2,7 +2,7 @@
 
 > **این فایل مرجع اصلی حافظه پروژه برای انسان و تمام عامل‌های هوش مصنوعی است.** پیش از هر تحلیل، تغییر کد، پیشنهاد معماری یا ادامه کار، این فایل و سپس اسناد ارجاع‌شده را بخوانید. تاریخچه گفتگو منبع قابل اتکای وضعیت پروژه نیست؛ تصمیم‌ها و پیشرفت‌های معتبر باید در همین مخزن ثبت شوند.
 
-آخرین به‌روزرسانی: 2026-11-20  
+آخرین به‌روزرسانی: 2026-11-29  
 مخزن مرجع: `jalilsh7/Pos-V3-PersiaCoder`  
 شاخه مرجع: `main`
 
@@ -910,3 +910,18 @@ Migration 023 دو جدول pos_sms_marketing_campaigns و pos_sms_marketing_cam
 - Wiring در `v3/backend/public/index.php` انجام شد؛ DI از همان private storage path تنظیمات برنامه استفاده می‌کند.
 - commits: `de53ee1c7c05957edd136304ec4e6822f9d71804`, `ef182e31725acd2c357b9157bd55e6ae1f6a952f`, `12e4c68a3e79a05038c86dd0ad4752ac5f286448`.
 - یادداشت ممیزی: در جریان اصلاح فایل، separatorهای namespace در controller به backslash استاندارد PHP برگردانده شد. PHP lint هنوز اجرا نشده؛ syntax و SQL runtime باید در CI/محیط PHP تأیید شود.
+
+
+## پیشرفت اجرایی جدید — 2026-11-29 (بسته STOREFRONT-CATALOG-01)
+
+- وضعیت: **در حال انجام؛ storefront عمومی هنوز برای عرضه آماده نیست.**
+- Backend: مسیر عمومی کاتالوگ با resolve کردن کسب‌وکار/شعبه صرفاً از Host تأییدشده، محصولات فعال، دسته‌ها، تنوع‌ها و گروه گزینه‌ها را برمی‌گرداند.
+- Backend: مسیر رسانه عمومی فقط فایل متصل به محصول/دسته فعال همان کسب‌وکار را از storage خصوصی می‌خواند؛ مسیر فایل و storage key افشا نمی‌شوند. MIMEهای مجاز در migration 010 به JPEG/PNG/WebP محدود شده‌اند و شناسه رسانه و storage key یکتا هستند.
+- Frontend: یک صفحه عمومی کاتالوگ واکنش‌گرا اضافه شد. ورودی برنامه ابتدا endpoint عمومی را بررسی می‌کند؛ در پاسخ 404 به برنامه مدیریتی بازمی‌گردد. درخواست عمومی بدون هدر business/branch context انجام می‌شود.
+- صفحه فعلی صرفاً منو، تصویر، قیمت، تنوع و گروه افزودنی را نمایش می‌دهد؛ سبد/checkout/ثبت سفارش/رهگیری هنوز پیاده نشده‌اند و به‌صراحت عدم دسترسی سفارش را نمایش می‌دهد.
+- دامنه تا DNS verify و TLS و پیکربندی انتشار و enablement امن تکمیل نشود فعال نمی‌شود؛ migration 026 مقدار is_enabled را پیش‌فرض 0 نگه می‌دارد. مسیر enablement عمومی هنوز وجود ندارد.
+- ممیزی موجودی: در پذیرش سفارش، رسپی variant-specific در اولویت است و در نبود آن رسپی عمومی محصول استفاده می‌شود. اگر هیچ رسپی فعالی وجود نداشته باشد، آن قلم در این چرخه untracked است و رزرو موجودی انجام نمی‌شود. رزرو فقط از locationهای فعال نوع kitchen/storage شعبه انجام می‌شود. افزودنی‌ها در محاسبه مواد مصرفی این lifecycle لحاظ نشده‌اند؛ بنابراین تا تکمیل مدل اثر موجودی افزودنی‌ها، API نباید ادعای availability قطعی بر اساس موجودی کل منو کند.
+- فایل‌های جدید/تغییریافته: `v3/frontend/src/features/storefront/PublicStorefrontEntry.tsx`, `public-storefront.css`, `v3/frontend/src/main.tsx`, `v3/frontend/src/shared/api/client.ts`, `v3/frontend/src/styles.css`.
+- Commitهای این بسته: `9a2e1fce7188b66b4cd6b046301f262bf577f64`, `1352c4535c0265c587481044f2acc69dc6dcb525`, `b33f4e3db9987e0ac3869fe47efc0303425a7759`, `3aad69f776a99eadb0cfbe2d1036fe82b8f148aa`, `112b433129aa8201a8967854a63c397db21b1525`, `6d9c9cd882d2408b8755a6c767a00489fa5b28d6`.
+- تست TypeScript/build، PHP lint، migration runtime و HTTP tenant-isolation در این محیط اجرا نشده‌اند؛ هیچ PASS جدیدی ثبت نمی‌شود.
+- گام بعد: بازبینی typecheck/ساختار UI با CI قابل اجرا، سپس طراحی امن availability و checkout مشترک با OrderService، snapshot قیمت/گزینه‌ها، idempotency، policy ساعات کاری و رزرو/لغو موجودی.
