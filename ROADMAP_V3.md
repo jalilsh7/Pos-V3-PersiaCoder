@@ -1967,3 +1967,13 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 - permission و قراردادهای Request/Response و export/props فرم UI بررسی متنی شدند.
 - commits: `2a8564c0918f253bccdfab0d5b9f43f8450ba643`, `8a9b1d3c115e3aa411676d77f64459df5e6e7cc0`.
 - وضعیت پذیرش: باز؛ lint/build/typecheck، migration اجراشده و تست DNS واقعی باقی است. workflowهای موجود دستی هستند و از این محیط اجرا نشدند.
+
+
+### فروشگاه عمومی — resolver و کاتالوگ اولیه (2026-11-29)
+- [x] ایجاد `PublicStorefrontController` با resolution از Host و دامنه تأییدشده و فعال.
+- [x] تعیین business/branch از mapping ذخیره‌شده سمت سرور؛ رد اتکا به شناسه‌های ارسالی مرورگر.
+- [x] نمایش دسته‌ها و محصولات فعال؛ حذف SKU و محدودیت 500 محصول.
+- [ ] افزودن خروجی تصاویر عمومی امن، variantها و add-onها، ساعات/وضعیت سفارش‌گیری.
+- [ ] تعریف فرایند فعال‌سازی پس از آماده‌شدن TLS و تنظیم وب‌سرور.
+- [ ] PHP lint، اجرای migration، تست Host spoofing، tenant isolation و تست HTTP.
+- commits: `dcbc8e9b714a5eba4b79ebf24607cd64385019ee`, `245c7f895c21af240e4d28cf33da5d0147e67cfe`.
