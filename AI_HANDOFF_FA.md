@@ -1612,3 +1612,11 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - Static guard: `scripts/check-v3-business-hours-contract.php`, added to `.github/workflows/v3-backend-validation.yml`.
 - Frontend BusinessSettingsWorkspace remains a preview and is not connected to this API yet. Do not claim user-configurable hours are complete until UI wiring is implemented.
 - No PHP lint, contract execution, migration, MySQL/MariaDB integration or HTTP/DST test has been run for this batch.
+
+## رابط تنظیم ساعات کاری شعبه — 2026-11-30
+- `BusinessSettingsWorkspace` از حالت preview ساعات کاری خارج شد و اکنون با API واقعی `/business-hours*` کار می‌کند.
+- برنامه هفتگی مستقل صندوق و فروشگاه اینترنتی از API دریافت/ذخیره می‌شود؛ UI روزهای فارسی را به weekdayهای ISO نگاشت می‌کند.
+- UI ثبت تعطیلی کامل تاریخ مشخص، نمایش استثناهای ثبت‌شده، override باز/بسته ۶۰ دقیقه‌ای، بازخوانی و نمایش خطا را دارد.
+- API client تایپ‌شده برای خواندن/ذخیره برنامه، exception و override اضافه شد.
+- محدودیت فعلی UI: در هر روز فقط یک بازه زمانی قابل ویرایش است؛ Backend تا چهار بازه غیرهم‌پوشان را می‌پذیرد. UI فعلاً exception با ساعت جایگزین را ایجاد نمی‌کند، فقط تعطیلی کامل.
+- تست typecheck/build مرورگر و API integration هنوز اجرا نشده است.
