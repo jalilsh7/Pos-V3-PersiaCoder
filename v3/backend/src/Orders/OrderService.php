@@ -375,7 +375,7 @@ final readonly class OrderService
                     $subtotal,
                     $taxTotal,
                     $total,
-                    $actor->userId,
+                    $actor?->userId,
                 );
                 if ($fulfillmentMethod !== null) {
                     $this->orders->createFulfillment(
@@ -433,7 +433,7 @@ final readonly class OrderService
                     'draft',
                     'created',
                     null,
-                    $actor->userId,
+                    $actor?->userId,
                     $sourceChannel,
                     $idempotencyHash,
                 );
@@ -447,7 +447,7 @@ final readonly class OrderService
                     'order_status' => 'draft',
                 ]);
                 $this->audit->record(
-                    $actor->userId,
+                    $actor?->userId,
                     'order.created',
                     'order',
                     $orderPublicId,
