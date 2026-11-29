@@ -48,8 +48,8 @@ final readonly class IdempotencyService
         string $requestHash,
         callable $operation,
     ): array {
-        if ($actorUserId < 1 || $scope->businessId < 1) {
-            throw new \InvalidArgumentException('Idempotency requires a valid actor and business scope.');
+        if (($actorUserId !== null && $actorUserId < 1) || $scope->businessId < 1) {
+            throw new \InvalidArgumentException('Idempotency requires a valid optional actor and business scope.');
         }
         if (!preg_match('/^[a-z][a-z0-9_.-]{1,99}$/', $endpointCode)) {
             throw new \InvalidArgumentException('Idempotency endpoint code is invalid.');
