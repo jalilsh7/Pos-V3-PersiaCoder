@@ -211,7 +211,7 @@ final readonly class OrderService
     }
 
     public function create(
-        AuthenticatedPrincipal $actor,
+        ?AuthenticatedPrincipal $actor,
         BusinessScope $scope,
         array $payload,
         string $idempotencyKey,
@@ -222,7 +222,10 @@ final readonly class OrderService
         if (!is_string($sourceChannel) || !in_array($sourceChannel, self::channels(), true)) {
             throw new HttpException(422, 'invalid_order_channel', 'The order source channel is invalid.');
         }
-        if ($sourceChannel === 'pos' && !$this->permissions->allows($actor, 'pos.sell', $scope)) {
+        if ($actor === null && $sourceChannel !== 'storefront') {
+            throw new HttpException(401, 'authentication_required', 'Authentication is required for this order channel.');
+        }
+        if ($sourceChannel === 'pos' && ($actor === null || !$this->permissions->allows($actor, 'pos.sell', $scope))) {
             throw new HttpException(403, 'permission_denied', 'POS sale permission is required for this channel.');
         }
 
@@ -255,7 +258,7 @@ final readonly class OrderService
         ]);
 
         return $this->idempotency->execute(
-            $actor->userId,
+            $actor?->userId,
             $scope,
             'orders.create',
             $idempotencyKey,
