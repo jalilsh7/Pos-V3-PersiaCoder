@@ -280,6 +280,14 @@ try {
         return $storefrontSettingsController;
     };
 
+    $businessHoursController = null;
+    $getBusinessHoursController = static function () use (&$businessHoursController, $getConnection): BusinessHoursController {
+        if (!$businessHoursController instanceof BusinessHoursController) {
+            $businessHoursController = new BusinessHoursController(new BusinessHoursService($getConnection()));
+        }
+        return $businessHoursController;
+    };
+
     $catalogController = null;
     $getCatalogController = static function () use (&$catalogController, $getConnection, $configuration): CatalogController {
         if (!$catalogController instanceof CatalogController) {
@@ -600,6 +608,26 @@ try {
     $router->add('POST', '/api/v1/storefront/settings/verify-domain',
         static fn (Request $request): Response => $getStorefrontSettingsController()->verify($request),
         [$sessionMiddleware, $makePermissionMiddleware('storefront.manage', false), $csrfMiddleware, $originMiddleware],
+    );
+
+    $router->add('GET', '/api/v1/business-hours',
+        static fn (Request $request): Response => $getBusinessHoursController()->show($request),
+        [$sessionMiddleware, $makePermissionMiddleware('settings.manage', true)],
+    );
+
+    $router->add('PUT', '/api/v1/business-hours/weekly',
+        static fn (Request $request): Response => $getBusinessHoursController()->saveWeekly($request),
+        [$sessionMiddleware, $makePermissionMiddleware('settings.manage', true), $csrfMiddleware, $originMiddleware],
+    );
+
+    $router->add('PUT', '/api/v1/business-hours/exceptions',
+        static fn (Request $request): Response => $getBusinessHoursController()->saveException($request),
+        [$sessionMiddleware, $makePermissionMiddleware('settings.manage', true), $csrfMiddleware, $originMiddleware],
+    );
+
+    $router->add('PUT', '/api/v1/business-hours/override',
+        static fn (Request $request): Response => $getBusinessHoursController()->setOverride($request),
+        [$sessionMiddleware, $makePermissionMiddleware('settings.manage', true), $csrfMiddleware, $originMiddleware],
     );
 
     $router->add('GET', '/api/v1/catalog/categories',
