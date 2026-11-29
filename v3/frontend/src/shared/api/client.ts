@@ -1334,3 +1334,45 @@ export async function prepareSmsMarketingAudience(id: string): Promise<{
     body: "{}",
   });
 }
+
+export type StorefrontBranch = { id: string; code: string; name: string; timezone: string | null; is_active: boolean };
+export type StorefrontSettings = {
+  branches: StorefrontBranch[];
+  storefront: {
+    branch_id: string;
+    branch_name: string;
+    custom_domain: string | null;
+    domain_verified_at: string | null;
+    is_enabled: boolean;
+  } | null;
+};
+export type StorefrontDomainChallenge = {
+  custom_domain: string;
+  branch_id: string;
+  verification_record: string;
+  verification_value: string;
+  domain_verified_at: string | null;
+  is_enabled: boolean;
+};
+
+export async function getStorefrontSettings(): Promise<StorefrontSettings> {
+  return request<StorefrontSettings>("/storefront/settings");
+}
+
+export async function saveStorefrontSettings(payload: {
+  branch_id: string;
+  custom_domain: string;
+}): Promise<StorefrontDomainChallenge> {
+  const data = await request<{ storefront: StorefrontDomainChallenge }>("/storefront/settings", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+  return data.storefront;
+}
+
+export async function verifyStorefrontDomain(): Promise<{ verified: boolean; custom_domain: string }> {
+  return request<{ verified: boolean; custom_domain: string }>("/storefront/settings/verify-domain", {
+    method: "POST",
+    body: "{}",
+  });
+}
