@@ -1335,6 +1335,34 @@ export async function prepareSmsMarketingAudience(id: string): Promise<{
   });
 }
 
+export type PublicStorefrontCatalog = {
+  storefront: { branch_id: string; branch_name: string };
+  categories: { id: string; name: string; parent_id: string | null; image_url: string | null }[];
+  products: {
+    id: string;
+    name: string;
+    product_type: string;
+    base_price_amount: number;
+    tax_rate_bps: number;
+    category_id: string | null;
+    image_url: string | null;
+    variants: { id: string; name: string; price_delta_amount: number }[];
+    option_groups: {
+      id: string;
+      name: string;
+      selection_type: string;
+      min_select: number;
+      max_select: number;
+      is_required: boolean;
+      options: { id: string; name: string; price_delta_amount: number }[];
+    }[];
+  }[];
+};
+
+export async function getPublicStorefrontCatalog(): Promise<PublicStorefrontCatalog> {
+  return request<PublicStorefrontCatalog>("/storefront/catalog", {}, null);
+}
+
 export type StorefrontBranch = { id: string; code: string; name: string; timezone: string | null; is_active: boolean };
 export type StorefrontSettings = {
   branches: StorefrontBranch[];
