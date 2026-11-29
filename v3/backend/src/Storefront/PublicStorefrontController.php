@@ -17,7 +17,15 @@ use PersiaCoder\PosV3\Infrastructure\Storage\PrivateMediaStorage;
  */
 final readonly class PublicStorefrontController
 {
-    private StorefrontRateLimiter $rateLimiter;\n\n    public function __construct(private PDO $connection, private PrivateMediaStorage $storage, string $applicationKey)\n    {\n        $this->rateLimiter = new StorefrontRateLimiter($this->connection, $applicationKey);\n    }
+    private StorefrontRateLimiter $rateLimiter;
+
+    public function __construct(
+        private PDO $connection,
+        private PrivateMediaStorage $storage,
+        string $applicationKey,
+    ) {
+        $this->rateLimiter = new StorefrontRateLimiter($this->connection, $applicationKey);
+    }
 
     public function catalog(Request $request): Response
     {
