@@ -41,7 +41,7 @@ final readonly class IdempotencyService
      * @return array{status:int,body:array<string,mixed>,replayed:bool}
      */
     public function execute(
-        int $actorUserId,
+        ?int $actorUserId,
         BusinessScope $scope,
         string $endpointCode,
         string $idempotencyKey,
@@ -61,7 +61,11 @@ final readonly class IdempotencyService
             throw new \InvalidArgumentException('The request fingerprint must be a SHA-256 hex digest.');
         }
 
-        $scopeHash = hash('sha256', $actorUserId . ':' . $scope->businessId . ':' . ($scope->branchId ?? 0));
+        // Authenticated operations retain actor isolation. Public guest operations share
+        // only a tenant/branch scope and must supply a high-entropy idempotency key.
+        $scopeHash = $actorUserId === null
+            ? hash('sha256', 'guest:' . $scope->businessId . ':' . ($scope->branchId ?? 0))
+            : hash('sha256', $actorUserId . ':' . $scope->businessId . ':' . ($scope->branchId ?? 0));
         $keyHash = hash('sha256', $idempotencyKey);
         $expiresAt = (new DateTimeImmutable('now', new DateTimeZone('UTC')))
             ->modify('+' . $this->retentionSeconds . ' seconds')
