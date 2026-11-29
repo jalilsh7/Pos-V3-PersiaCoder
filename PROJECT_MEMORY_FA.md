@@ -938,3 +938,12 @@ Migration 023 دو جدول pos_sms_marketing_campaigns و pos_sms_marketing_cam
 - PHP syntax, contract script و migration روی MySQL/MariaDB هنوز اجرا نشده‌اند.
 
 - تکمیل refactor اولیه هسته سفارش: `OrderService::create()` و repositoryهای Order از actor nullable پشتیبانی می‌کنند؛ actor تهی فقط برای کانال `storefront` مجاز است، branch context الزامی است و guest اجازه ندارد customer_id دلخواه به سفارش متصل کند. Audit/status event نیز از actor nullable موجود در schema استفاده می‌کنند. هنوز route عمومی ثبت سفارش ایجاد نشده است. Commitها: `c2d4f20a800dae9702fa3ef7442be3a702f5b7d4`, `6196be3b4d92165250a100b9ee9d2b102849a756`, `d6db34d91e1dec1a96a09d5babe2c5c`, `43f4b949c3abe01de0a8395482ec2aeca687d04d`, `c39429b89ce56a39d096a2f3b3d38887540040a2`.
+
+
+## محدودسازی سوءاستفاده از storefront — 2026-11-29
+- migration 028 جدول `pos_storefront_rate_limits` را با scope مرکب business/branch/purpose و HMAC-SHA256 شناسه IP ایجاد می‌کند؛ IP خام در DB ذخیره نمی‌شود.
+- سرویس `StorefrontRateLimiter` سقف ۸ درخواست در پنجره ۶۰ ثانیه و block پنج‌دقیقه‌ای دارد. ورودی IP باید از `REMOTE_ADDR` وب‌سرور باشد؛ هیچ forwarded header مورد اعتماد نیست.
+- شمارنده و زمان block در transaction commit می‌شوند و سپس 429 برگردانده می‌شود تا افزایش شمارنده با rollback حذف نشود.
+- سرویس هنوز به route عمومی سفارش متصل نشده و هیچ checkout عمومی فعال نیست.
+- static guard به workflow backend افزوده شده؛ migration، PHP lint و اجرای guard هنوز در این نشست اجرا نشده‌اند.
+- commits: `b6619ed828368a0e268afce92fa67c06ca61c2d5`, `ce226399a06d0048ba7abb6900e827a57bb91878`, `2c67bb4a8a176adeee1a3da272e5cce84ab6876a`, `dc3dd1eda375b6ce1a231eeb7fcda0124729d760`, `ef46dea8c1263c6ddb545547571db35277bed4f0`.
