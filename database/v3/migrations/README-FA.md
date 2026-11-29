@@ -167,3 +167,12 @@ MySQL/MariaDB برای بسیاری از دستورات DDL implicit commit ان
 - route عمومی `GET /api/v1/storefront/order-tracking` توکن را از header `X-Storefront-Tracking-Token` می‌گیرد، دامنه verified/enabled و شعبه ثابت را از Host حل می‌کند، با rate limit محافظت می‌شود و اطلاعات تماس/آدرس را برنمی‌گرداند.
 - Static contract guard: `scripts/check-v3-storefront-guest-tracking-contract.php` به backend workflow افزوده شده است.
 - Migration و endpoint در محیط runtime اجرا نشده‌اند؛ PHP lint، contract checks و DB integration هنوز باید اجرا شوند.
+
+
+### Migration 030 — کلید خاموش checkout عمومی
+- ستون `checkout_enabled` به `pos_storefronts` اضافه می‌شود و مقدار پیش‌فرض آن صفر است.
+- route ایجاد سفارش مهمان تنها زمانی اجازه ادامه می‌دهد که دامنه verified، storefront فعال، شعبه فعال و `checkout_enabled=1` باشد.
+- این کلید عمداً هیچ مسیر فعال‌سازی در UI ندارد؛ تا تکمیل ساعات کاری، availability، رزرو/لغو موجودی و payment verification باید خاموش بماند.
+- route به HTTPS مورد تأیید وب‌سرور و Same-Origin Guard نیاز دارد؛ `X-Forwarded-Proto` برای تشخیص TLS قابل اعتماد نیست.
+- Static contract guard: `scripts/check-v3-storefront-guest-checkout-contract.php`.
+- Migration هنوز روی MySQL/MariaDB اجرا نشده است.
