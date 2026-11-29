@@ -865,3 +865,12 @@ Migration 023 دو جدول pos_sms_marketing_campaigns و pos_sms_marketing_cam
 - دامنه تا قبل از verification نباید از resolver عمومی منتشر شود.
 - این بسته فقط تصمیم و زیرساخت دیتابیس را ثبت می‌کند؛ migration اجرا نشده، پنل مدیریت دامنه، DNS/TLS verification، public catalog و guest checkout پیاده‌سازی نشده‌اند.
 - تست SQL و migration runner اجرا نشده‌اند.
+
+
+## STOREFRONT-DOMAIN-BRANCH-02 — مدیریت دامنه در پنل (2026-11-29)
+- سرویس و کنترلر تنظیمات فروشگاه ایجاد شد: دریافت شعبه‌های فعال، ثبت دامنه و اتصال به شعبه، تولید challenge تصادفی 192-bit و ذخیره SHA-256 آن، بررسی DNS TXT با `hash_equals` و غیرفعال‌ماندن storefront تا زمان verification.
+- endpointهای محافظت‌شده `GET/PUT /api/v1/storefront/settings` و `POST /api/v1/storefront/settings/verify-domain` با permission `storefront.manage` و کنترل CSRF برای mutation اضافه شدند.
+- رابط نمونه محلی فروشگاه با صفحه واقعی تنظیم دامنه/شعبه و مشاهده/بررسی رکورد DNS جایگزین شد.
+- یک خطر مهم در UPSERT اولیه کشف و رفع شد: اکنون ردیف همان business با قفل تراکنشی update می‌شود و دامنه متعلق به business دیگر با conflict رد می‌شود.
+- commits: `eef2ef8`, `96b6d17`, `c529528`, `6f655c6`, `c2db8d7`, `1d175d2`, `60c9b9c`, `edf336a`.
+- محدودیت: هنوز build/typecheck، PHP lint، اجرای migration، تست DNS و تست مجوزها انجام نشده‌اند. اتصال دامنه در وب‌سرور/TLS، public host resolver، منوی واقعی و guest checkout باقی است. فاز storefront باز می‌ماند.
