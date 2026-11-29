@@ -1629,3 +1629,14 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - Static guard: `scripts/check-v3-option-stock-reservation-contract.php`, added to backend validation workflow.
 - IMPORTANT: No option-stock requirement management API/UI exists yet. The migration and reservation consumer are groundwork only; do not describe option stock setup as customer-configurable until management UI/API is implemented.
 - No PHP lint, contract execution, migration, or transactional integration test has been run for this batch.
+
+## Option stock requirement management UI/API — 2026-11-30
+- Added `OptionStockRequirementService.php` and controller. Routes:
+  - `GET /api/v1/catalog/options/{optionPublicId}/stock-requirements`
+  - `PUT /api/v1/catalog/options/{optionPublicId}/stock-requirements`
+- Both require authenticated session and `catalog.manage`; PUT also requires CSRF and Same-Origin. The service validates option and stock item UUIDs inside the same business, max 30 rows, positive decimal quantity, waste 0..100, no duplicate stock item; replacement is transactional.
+- Frontend API methods in `shared/api/client.ts`; `OptionStockRequirementsEditor.tsx` integrated under each active option in CatalogWorkspace. It loads active stock items, edits quantity/waste, and replaces the option's requirement list.
+- `OrderInventoryLifecycleService::release()` now also fails closed for an option-stock-tracked order without a reservation.
+- Static contract guard `scripts/check-v3-option-stock-management-contract.php` is part of backend workflow.
+- Caveat: current order option quantity is stored as 1 in OrderRepository; model supports multiplying by quantity but UI/order flow currently represents a single selection per option. No variant-specific modifier consumption.
+- No PHP lint, frontend typecheck/build, contract execution, migration, or integration test has been run for this batch.
