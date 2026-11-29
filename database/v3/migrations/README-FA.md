@@ -148,3 +148,12 @@ MySQL/MariaDB برای بسیاری از دستورات DDL implicit commit ان
 - permission مستقل `communications.sms.marketing.manage` برای ساخت کمپین و آماده‌سازی مخاطبان ایجاد و به نقش manager متصل می‌شود؛ clean-install schema نیز همین seed را دارد.
 - این مجوز ارسال پیامک ایجاد نمی‌کند؛ endpoint/worker dispatch در این مرحله وجود ندارد.
 - migration هنوز روی MySQL/MariaDB اجرا نشده است.
+
+
+### Migration 028 — محدودسازی درخواست‌های عمومی storefront
+- جدول `pos_storefront_rate_limits` شمارنده‌های fixed-window را با کلید مرکب business/branch/purpose و شناسه HMACشده نگهداری می‌کند؛ IP خام ذخیره نمی‌شود.
+- سرویس `StorefrontRateLimiter` سقف ۸ درخواست در ۶۰ ثانیه و مسدودسازی ۵ دقیقه‌ای را پیاده می‌کند. آدرس IP باید از `REMOTE_ADDR` مورد اعتماد وب‌سرور بیاید؛ هدرهای `X-Forwarded-For` یا مشابه عمداً پذیرفته نمی‌شوند.
+- افزایش شمارنده و ثبت block در transaction commit می‌شود، سپس پاسخ 429 صادر می‌شود تا شمارنده مسدودسازی با rollback از بین نرود.
+- سرویس هنوز به route عمومی سفارش متصل نشده است؛ تا زمان wiring و تکمیل کنترل‌های تماس/رهگیری، checkout عمومی غیرفعال می‌ماند.
+- Static contract guard: `scripts/check-v3-storefront-rate-limit-contract.php` و به workflow اعتبارسنجی Backend اضافه شد.
+- Migration 028 و سرویس در این محیط روی PHP/MySQL اجرا نشده‌اند؛ تست قراردادی نیز هنوز اجرا نشده است.
