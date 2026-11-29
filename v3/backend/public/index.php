@@ -14,6 +14,7 @@ use PersiaCoder\PosV3\Recipes\RecipeController;
 use PersiaCoder\PosV3\Recipes\RecipeService;
 use PersiaCoder\PosV3\Storefront\StorefrontSettingsController;
 use PersiaCoder\PosV3\Storefront\StorefrontSettingsService;
+use PersiaCoder\PosV3\Storefront\PublicStorefrontController;
 use PersiaCoder\PosV3\Media\MediaService;
 use PersiaCoder\PosV3\Infrastructure\Storage\PrivateMediaStorage;
 use PersiaCoder\PosV3\Orders\OrderController;
@@ -533,6 +534,19 @@ try {
     $router->add('PATCH', '/api/v1/orders/{orderPublicId}/kitchen-status',
         static fn (Request $request, array $parameters): Response => $getOrderController()->transitionKitchen($request, $parameters),
         [$sessionMiddleware, $makePermissionMiddleware('kitchen.update', true), $csrfMiddleware, $originMiddleware],
+    );
+
+    $publicStorefrontController = null;
+    $getPublicStorefrontController = static function () use (&$publicStorefrontController, $getConnection): PublicStorefrontController {
+        if (!$publicStorefrontController instanceof PublicStorefrontController) {
+            $publicStorefrontController = new PublicStorefrontController($getConnection());
+        }
+        return $publicStorefrontController;
+    };
+
+    // Resolve public tenant and branch only from the verified Host mapping.
+    $router->add('GET', '/api/v1/storefront/catalog',
+        static fn (Request $request): Response => $getPublicStorefrontController()->catalog($request),
     );
 
     $router->add('GET', '/api/v1/storefront/settings',
