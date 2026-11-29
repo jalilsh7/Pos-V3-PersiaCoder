@@ -947,3 +947,15 @@ Migration 023 دو جدول pos_sms_marketing_campaigns و pos_sms_marketing_cam
 - سرویس هنوز به route عمومی سفارش متصل نشده و هیچ checkout عمومی فعال نیست.
 - static guard به workflow backend افزوده شده؛ migration، PHP lint و اجرای guard هنوز در این نشست اجرا نشده‌اند.
 - commits: `b6619ed828368a0e268afce92fa67c06ca61c2d5`, `ce226399a06d0048ba7abb6900e827a57bb91878`, `2c67bb4a8a176adeee1a3da272e5cce84ab6876a`, `dc3dd1eda375b6ce1a231eeb7fcda0124729d760`, `ef46dea8c1263c6ddb545547571db35277bed4f0`.
+
+
+## snapshot تماس و رهگیری مهمان — 2026-11-29
+- migration 029 جدول `pos_storefront_guest_order_access` را با FK مرکب business/branch/order، snapshot نام و تلفن، SHA-256 توکن، زمان انقضا و revoke ایجاد می‌کند.
+- `GuestOrderAccessService` توکن ۲۵۶ بیتی با random_bytes تولید می‌کند، فقط hash را ذخیره می‌کند و TTL فعلی ۳۰ روز است.
+- OrderService برای سفارش storefront بدون actor، نام و تلفن را برای takeaway نیز اجباری می‌کند؛ delivery از قبل به نام/تلفن/آدرس نیاز داشت. مهمان فقط takeaway یا delivery مجاز است.
+- توکن رهگیری در پاسخ اولیه سفارش قرار می‌گیرد؛ idempotency response با AES-256-GCM رمز می‌شود، پس replay همان پاسخ بدون ذخیره plaintext token انجام می‌شود.
+- endpoint رهگیری GET از header `X-Storefront-Tracking-Token` استفاده می‌کند؛ Host verified/enabled و branch فعال مرجع tenant هستند. lookup به همان business/branch محدود است و rate limit هشت درخواست در دقیقه را اعمال می‌کند.
+- خروجی رهگیری شامل وضعیت/مبالغ/اقلام و روش fulfillment است؛ نام، تلفن و آدرس مهمان افشا نمی‌شوند.
+- این endpoint فقط رهگیری است؛ route عمومی ایجاد سفارش هنوز اضافه نشده و storefront همچنان پیش‌فرض غیرفعال است.
+- static guard به workflow backend افزوده شده است؛ هنوز lint، تست قراردادی، DB migration یا HTTP integration اجرا نشده‌اند.
+- commits: `3d147d9d6c8fcaa6be59cfef3bd82c22d8c72c75`, `b77a98f0f6c7c9e58f6296814119a1c28f5ecd57`, `d8cd8ca244324fd5c8c9d08e71826092fda3215e`, `c55d3714d2cc16248d250b45772b2e11b4c821b2`, `d7b2e69d95227eb7319847855cbc2ea546026d39`, `b97e2d3c67bc6792c784de87a7bc61d240712a51`, `536d52190b50a07c38293767fdb7ba51b63c89e9`, `01f46d999d12bd26b2361102aee533f67c59754c`, `daa2f0d9a6ae402534b630f8ed2e69a823eb8785`.
