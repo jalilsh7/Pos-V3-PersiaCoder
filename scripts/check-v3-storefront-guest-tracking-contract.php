@@ -15,13 +15,13 @@ $assert = static function (bool $condition, string $message): void {
 };
 
 $assert(str_contains($access, 'random_bytes(self::TOKEN_BYTES)'), 'Guest tracking tokens must use cryptographically secure randomness.');
-$assert(str_contains($access, "hash('sha256', $token)"), 'Only a digest of the guest tracking token may be stored.');
+$assert(str_contains($access, "hash('sha256', " . '$token' . ")"), 'Only a digest of the guest tracking token may be stored.');
 $assert(str_contains($access, 'TOKEN_BYTES = 32'), 'Guest tracking tokens must have 256 bits of entropy.');
 $assert(str_contains($access, 'TOKEN_TTL_DAYS = 30'), 'Guest tracking credentials must expire.');
 $assert(str_contains($access, 'revoked_at IS NULL AND expires_at > UTC_TIMESTAMP(3)'), 'Expired or revoked guest tracking credentials must not resolve.');
 $assert(str_contains($order, "guest_recipient_required"), 'Storefront takeaway orders must require a guest recipient name.');
 $assert(str_contains($order, "guest_phone_invalid"), 'Storefront takeaway orders must require a valid guest phone.');
-$assert(str_contains($order, "'guest_access' => $guestAccess"), 'Guest order creation must return the one-time tracking credential.');
+$assert(str_contains($order, "'guest_access' => " . '$guestAccess'), 'Guest order creation must return the one-time tracking credential.');
 $assert(str_contains($controller, "x-storefront-tracking-token"), 'Tracking credentials must be sent in a request header, not URL parameters.');
 $assert(str_contains($controller, "a.business_id = :business_id AND a.branch_id = :branch_id"), 'Tracking lookup must be scoped to the verified storefront branch.');
 $assert(str_contains($controller, "o.source_channel = 'storefront'"), 'Tracking lookup must reject non-storefront orders.');
