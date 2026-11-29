@@ -10,11 +10,28 @@ function formatPrice(value: number): string {
 function PublicMenu({ catalog }: { catalog: PublicStorefrontCatalog }) {
   const [activeCategory, setActiveCategory] = useState("all");
   const [search, setSearch] = useState("");
-  const visibleProducts = useMemo(() => catalog.products.filter((product) => {
-    const categoryMatches = activeCategory === "all" || product.category_id === activeCategory;
-    const searchMatches = product.name.toLocaleLowerCase("fa-IR").includes(search.trim().toLocaleLowerCase("fa-IR"));
-    return categoryMatches && searchMatches;
-  }), [catalog.products, activeCategory, search]);
+  const visibleProducts = useMemo(() => {
+    const selectedCategoryIds = new Set<string>();
+    if (activeCategory !== "all") {
+      selectedCategoryIds.add(activeCategory);
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (const category of catalog.categories) {
+          if (category.parent_id && selectedCategoryIds.has(category.parent_id) && !selectedCategoryIds.has(category.id)) {
+            selectedCategoryIds.add(category.id);
+            changed = true;
+          }
+        }
+      }
+    }
+    const normalizedSearch = search.trim().toLocaleLowerCase("fa-IR");
+    return catalog.products.filter((product) => {
+      const categoryMatches = activeCategory === "all" || (product.category_id !== null && selectedCategoryIds.has(product.category_id));
+      const searchMatches = product.name.toLocaleLowerCase("fa-IR").includes(normalizedSearch);
+      return categoryMatches && searchMatches;
+    });
+  }, [catalog.products, catalog.categories, activeCategory, search]);
 
   return (
     <main className="public-storefront" dir="rtl">
