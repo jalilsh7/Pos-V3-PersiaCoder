@@ -2,6 +2,13 @@ name: V3 Backend Validation
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'v3/backend/**'
+      - 'database/v3/migrations/**'
+      - 'scripts/check-v3-*.php'
+      - '.github/workflows/v3-backend-validation.yml'
 
 permissions:
   contents: read
