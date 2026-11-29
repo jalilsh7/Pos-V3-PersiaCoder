@@ -2054,6 +2054,9 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 - [x] پاسخ رهگیری بدون افشای شماره تماس و آدرس.
 - [x] static contract check در backend workflow.
 - [ ] اجرای migration 029، PHP lint، contract workflow و تست HTTP tenant isolation.
-- [ ] route عمومی ایجاد سفارش و اتصال کامل Rate Limit قبل از هر write.
+- [ ] route عمومی ایجاد سفارش و اتصال Rate Limit پیش از write؛ ابتدا policy ساعت کاری، availability و fulfillment باید تکمیل شود.
 - [ ] policy ساعت کاری، دسترس‌پذیری، رزرو موجودی و payment verification.
 - وضعیت: رهگیری مهمان پیاده شده اما runtime validation نشده؛ سفارش‌گیری عمومی همچنان فعال نیست.
+
+- [x] رفع wiring constructor در public storefront controller و پاس‌دادن application key از bootstrap.
+- [x] هم‌ترازسازی سقف نام snapshot مهمان با schema و تقویت contract guard.
