@@ -13,6 +13,7 @@ use PersiaCoder\PosV3\Infrastructure\Database\OrderRepository;
 use PersiaCoder\PosV3\Security\AuditLogService;
 use PersiaCoder\PosV3\Security\IdempotencyService;
 use PersiaCoder\PosV3\Communications\Sms\SmsServiceTemplateOutbox;
+use PersiaCoder\PosV3\Storefront\GuestOrderAccessService;
 
 final readonly class OrderService
 {
@@ -24,6 +25,7 @@ final readonly class OrderService
     private AuditLogService $audit;
     private SmsServiceTemplateOutbox $smsTemplates;
     private OrderInventoryLifecycleService $inventoryLifecycle;
+    private GuestOrderAccessService $guestOrderAccess;
 
     public function __construct(
         PDO $connection,
@@ -35,6 +37,7 @@ final readonly class OrderService
         $this->audit = new AuditLogService(new AuditLogRepository($connection));
         $this->smsTemplates = new SmsServiceTemplateOutbox($connection, $applicationKey);
         $this->inventoryLifecycle = new OrderInventoryLifecycleService($connection);
+        $this->guestOrderAccess = new GuestOrderAccessService($connection);
     }
 
     public function list(
@@ -251,6 +254,9 @@ final readonly class OrderService
         }
 
         [$fulfillmentMethod, $recipientName, $recipientPhone, $addressJson] = $this->normalizeFulfillment($payload, $sourceChannel);
+        if ($sourceChannel === 'storefront' && !in_array($fulfillmentMethod, ['takeaway', 'delivery'], true)) {
+            throw new HttpException(422, 'storefront_fulfillment_required', 'سفارش اینترنتی باید به‌صورت برداشت حضوری یا ارسال ثبت شود.');
+        }
         $items = $this->normalizeItems($payload['items'] ?? null);
         $fingerprint = self::fingerprint([
             'source_channel' => $sourceChannel,
@@ -394,6 +400,15 @@ final readonly class OrderService
                         $addressJson,
                     );
                 }
+                $guestAccess = $actor === null
+                    ? $this->guestOrderAccess->issue(
+                        $scope->businessId,
+                        (int) $scope->branchId,
+                        $orderId,
+                        (string) $recipientName,
+                        (string) $recipientPhone,
+                    )
+                    : null;
 
                 foreach ($orderLines as $line) {
                     $product = $line['product'];
@@ -492,6 +507,7 @@ final readonly class OrderService
                                 'fulfillment_method' => $fulfillmentMethod,
                                 'item_count' => count($orderLines),
                             ],
+                            'guest_access' => $guestAccess,
                         ],
                         'meta' => (object) [],
                     ],
@@ -845,6 +861,19 @@ final readonly class OrderService
                 throw new HttpException(422, 'delivery_address_too_large', 'The delivery address is too large.');
             }
             return [$method, trim($recipientName), trim($recipientPhone), $addressJson];
+        }
+
+        if ($sourceChannel === 'storefront' && $method === 'takeaway') {
+            if (!is_string($recipientName) || trim($recipientName) === '' || self::unicodeLength($recipientName) > 160) {
+                throw new HttpException(422, 'guest_recipient_required', 'نام تحویل‌گیرنده سفارش الزامی است.');
+            }
+            if (!is_string($recipientPhone) || !preg_match('/^[0-9+(). -]{7,32}$/', $recipientPhone)) {
+                throw new HttpException(422, 'guest_phone_invalid', 'شماره تماس معتبر برای سفارش لازم است.');
+            }
+            if ($address !== null) {
+                throw new HttpException(422, 'unexpected_delivery_address', 'آدرس فقط برای سفارش ارسالی قابل ثبت است.');
+            }
+            return [$method, trim($recipientName), trim($recipientPhone), null];
         }
 
         if ($recipientName !== null || $recipientPhone !== null || $address !== null) {
