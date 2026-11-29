@@ -1959,3 +1959,11 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 - [ ] اتصال دامنه در وب‌سرور و صدور/اعتبارسنجی TLS.
 - [ ] public host resolver امن، public catalog و guest checkout متصل به چرخه سفارش POS.
 - وضعیت: بخش مدیریت دامنه در کد اضافه شده؛ storefront end-to-end و فاز 7 تکمیل نشده‌اند.
+
+
+### اصلاحات ممیزی storefront — 2026-11-29
+- اصلاح syntax در `StorefrontSettingsService` و جلوگیری از ثبت تأیید DNS روی challenge عوض‌شده حین lookup.
+- حذف ایجاد مجدد index مرکب branch/business از migration 026؛ index لازم قبلاً در migration 005 ایجاد شده است.
+- permission و قراردادهای Request/Response و export/props فرم UI بررسی متنی شدند.
+- commits: `2a8564c0918f253bccdfab0d5b9f43f8450ba643`, `8a9b1d3c115e3aa411676d77f64459df5e6e7cc0`.
+- وضعیت پذیرش: باز؛ lint/build/typecheck، migration اجراشده و تست DNS واقعی باقی است. workflowهای موجود دستی هستند و از این محیط اجرا نشدند.
