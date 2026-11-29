@@ -81,7 +81,7 @@ final readonly class StorefrontSettingsService
                      SET branch_id = :branch_id, custom_domain = :domain,
                          domain_verification_token_hash = :token_hash,
                          domain_verification_requested_at = UTC_TIMESTAMP(3),
-                         domain_verified_at = NULL, is_enabled = 0
+                         domain_verified_at = NULL, is_enabled = 0, checkout_enabled = 0
                      WHERE id = :id AND business_id = :business_id'
                 );
                 $statement->execute([
