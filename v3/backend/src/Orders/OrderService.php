@@ -218,6 +218,9 @@ final readonly class OrderService
         string $requestId,
         string $ipAddress,
     ): array {
+        if ($scope->branchId === null || $scope->branchId < 1) {
+            throw new HttpException(400, 'branch_context_required', 'A branch context is required to create an order.');
+        }
         $sourceChannel = $payload['source_channel'] ?? 'pos';
         if (!is_string($sourceChannel) || !in_array($sourceChannel, self::channels(), true)) {
             throw new HttpException(422, 'invalid_order_channel', 'The order source channel is invalid.');
@@ -231,6 +234,9 @@ final readonly class OrderService
 
         $customerPublicId = $payload['customer_id'] ?? null;
         $tableSessionPublicId = $payload['table_session_id'] ?? null;
+        if ($actor === null && $customerPublicId !== null) {
+            throw new HttpException(422, 'guest_customer_link_forbidden', 'Guest orders cannot select an existing customer record.');
+        }
         if ($customerPublicId !== null && (!is_string($customerPublicId) || !self::isUuid($customerPublicId))) {
             throw new HttpException(422, 'invalid_customer_id', 'Customer identifier is invalid.');
         }
