@@ -927,3 +927,12 @@ Migration 023 دو جدول pos_sms_marketing_campaigns و pos_sms_marketing_cam
 - گام بعد: بازبینی typecheck/ساختار UI با CI قابل اجرا، سپس طراحی امن availability و checkout مشترک با OrderService، snapshot قیمت/گزینه‌ها، idempotency، policy ساعات کاری و رزرو/لغو موجودی.
 
 - اصلاح تکمیلی فیلتر دسته‌های تو‌در‌تو در منوی عمومی: commit `7409504be3e0867253c68bfee0fb31cb3abb8022`.
+
+
+## زیرساخت checkout مهمان — 2026-11-29
+- IdempotencyService و IdempotencyRepository اکنون actor اختیاری می‌پذیرند؛ مسیرهای احراز هویت‌شده scope قبلی خود را حفظ می‌کنند و مسیر مهمان scope مستقل business+branch می‌گیرد.
+- migration جدید `027_guest-idempotency-scope.sql` ستون actor_user_id را nullable می‌کند و unique key را از actor-dependent به tenant scope hash تغییر می‌دهد؛ scope hash کاربر احراز هویت‌شده همچنان شامل actor ID است.
+- تست قراردادی `scripts/check-v3-guest-idempotency-contract.php` به workflow اعتبارسنجی Backend اضافه شده است.
+- این فقط زیرساخت idempotency است؛ هیچ route سفارش مهمان یا checkout عمومی فعال نشده. قبل از آن rate limiting، ضدسوءاستفاده، policy ساعات/تحویل، ساخت order با actor تهی، رهگیری امن و payment verification لازم است.
+- Commitها: `1a9870e593b10e93bbe589f0099c5839f92769cc`, `08553e7fe4bf4874f21e5f9bd3f5f26509328a24`, `27013eb0e5d97c3315541ed107e83817f1f8d999`, `9db819456e0e11d848d2cfef5e1b68250fec22c0`, `fb0a9ce51cda9cb9c9e73677090aacdc16c93017`, `bf196a7a2366911cd2bab7262f1b3695f6a568ba`, `63e5d31f47a00dce2f4c04fa180c2ba0a5e4ab6f`, `12777d53d77d2005d1a9d5babe0d58901d39d041`.
+- PHP syntax, contract script و migration روی MySQL/MariaDB هنوز اجرا نشده‌اند.
