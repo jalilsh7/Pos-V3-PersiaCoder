@@ -12,11 +12,18 @@ $assert = static function (bool $condition, string $message): void {
     }
 };
 
+$guestScope = <<<'CODE'
+hash('sha256', 'guest:' . $scope->businessId . ':' . ($scope->branchId ?? 0))
+CODE;
+$actorScope = <<<'CODE'
+hash('sha256', $actorUserId . ':' . $scope->businessId . ':' . ($scope->branchId ?? 0))
+CODE;
+
 $assert(str_contains($service, '?int $actorUserId'), 'Idempotency service must explicitly support an optional actor.');
 $assert(str_contains($service, '$actorUserId !== null && $actorUserId < 1'), 'A nullable actor must not be rejected by numeric validation.');
-$assert(str_contains($service, "hash('sha256', 'guest:' . $scope->businessId . ':' . ($scope->branchId ?? 0))"), 'Guest idempotency scope must be isolated by business and branch.');
-$assert(str_contains($service, "hash('sha256', $actorUserId . ':' . $scope->businessId . ':' . ($scope->branchId ?? 0))"), 'Authenticated idempotency scope must preserve actor isolation.');
-$assert(str_contains($service, 'hash(\'sha256\', $idempotencyKey)'), 'Raw idempotency keys must not be persisted.');
+$assert(str_contains($service, $guestScope), 'Guest idempotency scope must be isolated by business and branch.');
+$assert(str_contains($service, $actorScope), 'Authenticated idempotency scope must preserve actor isolation.');
+$assert(str_contains($service, "hash('sha256', $idempotencyKey)"), 'Raw idempotency keys must not be persisted.');
 $assert(str_contains($repository, '?int $actorUserId'), 'Idempotency repository must accept a nullable actor.');
 $assert(str_contains($repository, '(actor_user_id, business_id, branch_id, scope_hash'), 'Idempotency insert must persist nullable actor and tenant scope.');
 $assert(str_contains($migration, 'DROP INDEX uq_idempotency_scope_key'), 'Migration must replace actor-dependent unique index.');
