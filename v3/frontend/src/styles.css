@@ -8,6 +8,7 @@
 @import "./features/finance/finance.css";
 @import "./features/settings/settings.css";
 @import "./features/storefront/storefront.css";
+@import "./features/storefront/public-storefront.css";
 
 * { box-sizing: border-box; }
 html { direction: rtl; min-width: 320px; background: var(--canvas); }
