@@ -1599,3 +1599,5 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - Keep checkout disabled until branch-local hours/holiday policy, authoritative availability (including untracked/no-recipe behavior and add-on inventory), atomic reservation/release, and online payment verification are implemented and tested.
 - Static contract guard `scripts/check-v3-storefront-guest-checkout-contract.php` is in backend workflow.
 - No PHP lint, contract workflow, DB migration or HTTP integration has run. The route is coded but cannot accept live guest orders while checkout_enabled remains 0.
+
+- Public guest checkout requires a 32–128 character URL-safe Idempotency-Key (minimum 32 chars) before it reaches the shared OrderService. Changing storefront domain/branch resets `checkout_enabled=0`.
