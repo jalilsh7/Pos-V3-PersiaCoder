@@ -35,7 +35,6 @@ final readonly class BusinessHoursService
             'SELECT channel_code, local_date, is_closed, windows_json, note
              FROM pos_branch_business_hour_exceptions
              WHERE business_id = :business_id AND branch_id = :branch_id
-               AND local_date >= CURRENT_DATE - INTERVAL 1 DAY
              ORDER BY local_date ASC'
         );
         $exceptions->execute(['business_id' => $scope->businessId, 'branch_id' => $branchId]);
