@@ -543,6 +543,7 @@ try {
             $publicStorefrontController = new PublicStorefrontController(
                 $getConnection(),
                 new PrivateMediaStorage($configuration->privateStoragePath),
+                $configuration->applicationKey,
             );
         }
         return $publicStorefrontController;
