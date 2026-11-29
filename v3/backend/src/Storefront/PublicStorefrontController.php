@@ -17,7 +17,7 @@ use PersiaCoder\PosV3\Infrastructure\Storage\PrivateMediaStorage;
  */
 final readonly class PublicStorefrontController
 {
-    public function __construct(private PDO $connection, private PrivateMediaStorage $storage) {}
+    private StorefrontRateLimiter $rateLimiter;\n\n    public function __construct(private PDO $connection, private PrivateMediaStorage $storage, string $applicationKey)\n    {\n        $this->rateLimiter = new StorefrontRateLimiter($this->connection, $applicationKey);\n    }
 
     public function catalog(Request $request): Response
     {
@@ -242,6 +242,123 @@ final readonly class PublicStorefrontController
             'Cache-Control' => 'public, max-age=86400, immutable',
             'X-Content-Type-Options' => 'nosniff',
             'Content-Security-Policy' => "default-src 'none'; sandbox",
+        ]);
+    }
+
+
+    /**
+     * Resolve a guest order only through a high-entropy bearer token and the
+     * verified storefront host. Contact details and delivery address are never
+     * returned to the browser.
+     */
+    public function trackOrder(Request $request): Response
+    {
+        $host = $this->normalizeHost($request->header('host') ?? '');
+        if ($host === '') {
+            throw new HttpException(400, 'storefront_host_invalid', 'درخواست دامنه معتبر ندارد.');
+        }
+
+        $storefrontQuery = $this->connection->prepare(
+            'SELECT s.business_id, s.branch_id, b.public_id AS branch_public_id,
+                    bs.public_id AS business_public_id
+             FROM pos_storefronts s
+             INNER JOIN pos_branches b
+               ON b.id = s.branch_id AND b.business_id = s.business_id AND b.is_active = 1
+             INNER JOIN pos_businesses bs ON bs.id = s.business_id
+             WHERE s.custom_domain = :domain
+               AND s.domain_verified_at IS NOT NULL AND s.is_enabled = 1
+             LIMIT 1'
+        );
+        $storefrontQuery->execute(['domain' => $host]);
+        $storefront = $storefrontQuery->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($storefront)) {
+            throw new HttpException(404, 'storefront_not_found', 'فروشگاه فعالی برای این دامنه پیدا نشد.');
+        }
+
+        $remoteIp = $request->attribute('remote_ip');
+        $this->rateLimiter->consume(
+            new BusinessScope(
+                (int) $storefront['business_id'],
+                (string) $storefront['business_public_id'],
+                (int) $storefront['branch_id'],
+                (string) $storefront['branch_public_id'],
+            ),
+            is_string($remoteIp) ? $remoteIp : '',
+            'track',
+        );
+
+        $token = $request->header('x-storefront-tracking-token') ?? '';
+        if (strlen($token) !== 43 || !preg_match('/^[A-Za-z0-9_-]{43}$/', $token)) {
+            throw new HttpException(404, 'guest_order_not_found', 'سفارشی با این کد رهگیری پیدا نشد.');
+        }
+
+        $orderQuery = $this->connection->prepare(
+            'SELECT o.public_id, o.order_number, o.order_status, o.payment_status,
+                    o.currency_code, o.subtotal_amount, o.tax_amount, o.delivery_fee_amount,
+                    o.total_amount, o.created_at, o.accepted_at,
+                    f.method AS fulfillment_method, f.status AS fulfillment_status,
+                    a.expires_at
+             FROM pos_storefront_guest_order_access a
+             INNER JOIN pos_orders o
+               ON o.id = a.order_id AND o.business_id = a.business_id AND o.branch_id = a.branch_id
+             LEFT JOIN pos_order_fulfillments f
+               ON f.order_id = o.id AND f.business_id = o.business_id AND f.branch_id = o.branch_id
+             WHERE a.business_id = :business_id AND a.branch_id = :branch_id
+               AND a.tracking_token_hash = :token_hash
+               AND a.revoked_at IS NULL AND a.expires_at > UTC_TIMESTAMP(3)
+               AND o.source_channel = 'storefront'
+             LIMIT 1'
+        );
+        $orderQuery->execute([
+            'business_id' => (int) $storefront['business_id'],
+            'branch_id' => (int) $storefront['branch_id'],
+            'token_hash' => hash('sha256', $token),
+        ]);
+        $order = $orderQuery->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($order)) {
+            throw new HttpException(404, 'guest_order_not_found', 'سفارشی با این کد رهگیری پیدا نشد.');
+        }
+
+        $itemsQuery = $this->connection->prepare(
+            'SELECT product_name_snapshot, variant_name_snapshot, quantity, line_total_amount
+             FROM pos_order_items
+             WHERE business_id = :business_id AND branch_id = :branch_id
+               AND order_id = (
+                   SELECT id FROM pos_orders
+                   WHERE business_id = :business_id AND branch_id = :branch_id
+                     AND public_id = :order_public_id LIMIT 1
+               )
+             ORDER BY id ASC'
+        );
+        $itemsQuery->execute([
+            'business_id' => (int) $storefront['business_id'],
+            'branch_id' => (int) $storefront['branch_id'],
+            'order_public_id' => (string) $order['public_id'],
+        ]);
+
+        return Response::success([
+            'order' => [
+                'id' => (string) $order['public_id'],
+                'order_number' => (int) $order['order_number'],
+                'order_status' => (string) $order['order_status'],
+                'payment_status' => (string) $order['payment_status'],
+                'currency_code' => (string) $order['currency_code'],
+                'subtotal_amount' => (int) $order['subtotal_amount'],
+                'tax_amount' => (int) $order['tax_amount'],
+                'delivery_fee_amount' => (int) $order['delivery_fee_amount'],
+                'total_amount' => (int) $order['total_amount'],
+                'fulfillment_method' => $order['fulfillment_method'] === null ? null : (string) $order['fulfillment_method'],
+                'fulfillment_status' => $order['fulfillment_status'] === null ? null : (string) $order['fulfillment_status'],
+                'created_at' => (string) $order['created_at'],
+                'accepted_at' => $order['accepted_at'] === null ? null : (string) $order['accepted_at'],
+                'items' => array_map(static fn (array $item): array => [
+                    'name' => (string) $item['product_name_snapshot'],
+                    'variant_name' => $item['variant_name_snapshot'] === null ? null : (string) $item['variant_name_snapshot'],
+                    'quantity' => (string) $item['quantity'],
+                    'line_total_amount' => (int) $item['line_total_amount'],
+                ], $itemsQuery->fetchAll(PDO::FETCH_ASSOC)),
+                'tracking_expires_at' => (string) $order['expires_at'],
+            ],
         ]);
     }
 
