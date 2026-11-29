@@ -967,3 +967,13 @@ Migration 023 دو جدول pos_sms_marketing_campaigns و pos_sms_marketing_cam
 - طول نام در `GuestOrderAccessService` با سقف ۱۶۰ کاراکتر ستون snapshot هم‌راستا شد (علاوه بر سقف بایت).
 - static contract guard رهگیری مهمان برای این سه مورد تقویت شد. هنوز lint و اجرای guard انجام نشده‌اند.
 - commits: `214aca44031027998e4925732cd5f69d320f1692`, `06125a031aecdcc7c74add5e38c600904f481ee2`, `5834138683b62f1ec82ae816d876006ab5db7cb3`, `13a2dd4b617e99a2eb777ff18a9df97b99989bb6`.
+
+
+## route ثبت سفارش مهمان با کلید خاموش — 2026-11-29
+- controller عمومی `PublicStorefrontOrderController` و route `POST /api/v1/storefront/orders` اضافه شد. controller از Host verified/enabled شعبه را resolve می‌کند و business/branch از payload نمی‌پذیرد.
+- payload قبل از ارسال به OrderService با `source_channel=storefront` override می‌شود؛ سفارش از همان OrderService مشترک POS عبور می‌کند.
+- قبل از write، rate limit با IP واقعی REMOTE_ADDR اجرا می‌شود؛ route به SameOriginGuard و HTTPS واقعی وب‌سرور نیاز دارد. Request فقط از `$_SERVER['HTTPS']` وضعیت TLS را می‌خواند و forwarded header را قبول نمی‌کند.
+- migration 030 ستون `checkout_enabled` را با default صفر اضافه می‌کند. تا تکمیل ساعات کاری، availability، رزرو/لغو موجودی و payment verification هیچ مسیر UI/عمومی برای روشن‌کردن آن وجود ندارد؛ بنابراین checkout در حالت پیش‌فرض بسته است.
+- static guard جدید `scripts/check-v3-storefront-guest-checkout-contract.php` به backend workflow افزوده شده است.
+- هیچ تست PHP/HTTP یا اجرای migration انجام نشده است. Endpoint کدنویسی و ثبت شده اما operational checkout محسوب نمی‌شود تا gate و policyها تکمیل شوند.
+- commits: `4bb14814b87ba667f9a60d130ac6228619dc835c`, `f91ac088ae9e79ad68eaf9d2f8f0dfab7e8fdade`, `481f8d49724c6bdbae764a9cf0ca190b4f7c6ff5`, `7419431525fb4bc9ca96b21fdef8d8b62f7552f7`, `3fca72a977c970414324beb174b46cdb6bdc35f7`, `cdd3b023922ed0e188a251d5f27f140141acd698`, `6127a1bc9010d6312f3deccee1a2bead6cfe39fe`, `7b7b8fae63cb5afee3c5f12df4f0000e076005bf`, `ebca9377424eefa79a0881fd8a2f6bebbb747472`, `160a154ba552fcfdd4e2224366e757c2f3f47ddc`.
