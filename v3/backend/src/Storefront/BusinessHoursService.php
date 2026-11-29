@@ -83,7 +83,7 @@ final readonly class BusinessHoursService
         if (!is_string($channel) || !in_array($channel, self::CHANNELS, true)
             || !is_string($date) || !self::validDate($date)
             || !is_bool($closed)
-            || ($note !== null && (!is_string($note) || mb_strlen($note) > 240))) {
+            || ($note !== null && (!is_string($note) || self::unicodeLength($note) > 240))) {
             throw new HttpException(422, 'invalid_business_hours_exception', 'اطلاعات تعطیلی یا ساعت استثنایی معتبر نیست.');
         }
         $windows = $closed ? [] : self::normalizeWindows($payload['windows'] ?? null);
@@ -260,6 +260,12 @@ final readonly class BusinessHoursService
             throw new HttpException(400, 'branch_context_required', 'ابتدا شعبه فعال را انتخاب کنید.');
         }
         return $scope->branchId;
+    }
+
+    private static function unicodeLength(string $value): int
+    {
+        $count = preg_match_all('/./us', $value);
+        return $count === false ? PHP_INT_MAX : $count;
     }
 
     private static function validDate(string $date): bool
