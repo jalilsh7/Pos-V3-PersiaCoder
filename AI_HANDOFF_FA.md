@@ -1539,3 +1539,11 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 4. بعد از آن ساعات کاری، fulfillment و درگاه پرداخت آنلاین (با provider انتخاب‌شده) پیاده شوند.
 
 **وضعیت پروژه: تکمیل نشده است.**
+
+
+## یافته جدید برای بسته checkout — 2026-11-29
+- `OrderService::create()` از `AuthenticatedPrincipal` استفاده می‌کند و حتی برای `source_channel=storefront` از `IdempotencyService`ای می‌گذرد که actor user ID معتبر اجباری دارد. بنابراین افزودن یک route عمومی که صرفاً OrderController را صدا بزند، امن/صحیح نیست.
+- دیتابیس اجازه می‌دهد `pos_orders.created_by` و `pos_order_status_events.actor_user_id` تهی باشند؛ اما متدهای repository فعلی امضای actor اجباری دارند. actor جعلی از حساب مدیر یا کارمند نباید برای مهمان استفاده شود.
+- گام فنی پیشنهادی: جداسازی هسته محاسبه قیمت/اعتبارسنجی اقلام و ساخت snapshot سفارش از احراز هویت؛ حفظ همان هسته برای POS و storefront. برای مهمان، idempotency مستقل بر اساس tenant/branch و request fingerprint و کلید تصادفی، همراه rate limit و محافظت abuse طراحی شود.
+- قبل از checkout باید policy ساعات کاری، نوع دریافت، guest contact/address validation، وضعیت ابتدایی سفارش، رزرو/لغو موجودی و تعامل با پرداخت روشن باشد. تا آن زمان endpoint سفارش عمومی فعال نشود.
+- آخرین commit UI عمومی پس از اصلاح فیلتر دسته‌های تو در تو: `7409504be3e0867253c68bfee0fb31cb3abb8022`.
