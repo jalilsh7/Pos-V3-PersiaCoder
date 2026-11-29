@@ -990,3 +990,11 @@ Migration 023 دو جدول pos_sms_marketing_campaigns و pos_sms_marketing_cam
 - static checker `scripts/check-v3-business-hours-contract.php` به backend workflow افزوده شد.
 - UI تنظیمات کسب‌وکار هنوز preview-only است و به این API وصل نشده؛ بنابراین ساعات کاری از UI قابل تنظیم نیست.
 - هیچ lint، اجرای checker، migration واقعی، تست MySQL/MariaDB یا HTTP/DST در این batch اجرا نشده است.
+
+## رابط تنظیم ساعات کاری شعبه — 2026-11-30
+- `BusinessSettingsWorkspace` از حالت preview ساعات کاری خارج شد و اکنون با API واقعی `/business-hours*` کار می‌کند.
+- برنامه هفتگی مستقل صندوق و فروشگاه اینترنتی از API دریافت/ذخیره می‌شود؛ UI روزهای فارسی را به weekdayهای ISO نگاشت می‌کند.
+- UI ثبت تعطیلی کامل تاریخ مشخص، نمایش استثناهای ثبت‌شده، override باز/بسته ۶۰ دقیقه‌ای، بازخوانی و نمایش خطا را دارد.
+- API client تایپ‌شده برای خواندن/ذخیره برنامه، exception و override اضافه شد.
+- محدودیت فعلی UI: در هر روز فقط یک بازه زمانی قابل ویرایش است؛ Backend تا چهار بازه غیرهم‌پوشان را می‌پذیرد. UI فعلاً exception با ساعت جایگزین را ایجاد نمی‌کند، فقط تعطیلی کامل.
+- تست typecheck/build مرورگر و API integration هنوز اجرا نشده است.
