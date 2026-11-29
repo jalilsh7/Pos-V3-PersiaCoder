@@ -1493,3 +1493,13 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - تصاویر هنوز private هستند؛ `PrivateMediaStorage` فایل‌ها را خارج از document root ذخیره می‌کند. مسیر عمومی تصویر بدون طراحی صریح publication policy و media response امن اضافه نکن.
 - مهم: کاتالوگ هنوز stock/branch orderability را محاسبه نمی‌کند؛ هیچ تضمینی درباره موجودی یا قابلیت سفارش نمی‌دهد. قبل از checkout باید recipe/stock availability، سیاست موجودی و رفتار محصول بدون recipe بررسی شود.
 - تست PHP/DB/HTTP و build هنوز اجرا نشده‌اند؛ موفقیت اعلام نکن.
+
+
+### Public storefront media endpoint — 2026-11-29
+- `GET /api/v1/storefront/media/{mediaPublicId}` به public controller اضافه شد.
+- Catalog اکنون برای product/category دارای attachment، `image_url` نسبی می‌دهد.
+- امنیت دسترسی: Host exact mapping باید به storefront verified + enabled و branch active برسد؛ asset فقط در صورت اتصال به product فعال و غیرآرشیوی یا category فعال در همان business خوانده می‌شود. هیچ business ID از client پذیرفته نمی‌شود.
+- از `PrivateMediaStorage::read(storage_key)` استفاده می‌شود و storage key/path در خروجی نیست. cache public immutable روی UUID رسانه است.
+- Controller در DI با `PrivateMediaStorage($configuration->privateStoragePath)` ساخته می‌شود.
+- commits: `de53ee1c7c05957edd136304ec4e6822f9d71804`, `ef182e31725acd2c357b9157bd55e6ae1f6a952f`, `12e4c68a3e79a05038c86dd0ad4752ac5f286448`.
+- قبل از release، PHP lint و تست HTTP دسترسی cross-tenant و غیرفعال‌سازی storefront الزامی است. موجودی/orderability همچنان unresolved است.
