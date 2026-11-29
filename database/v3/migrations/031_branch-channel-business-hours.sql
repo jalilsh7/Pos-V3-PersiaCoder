@@ -1,4 +1,5 @@
 -- Branch-local channel schedules. Empty schedules mean closed, never implicitly open.
+ALTER TABLE pos_branches ADD UNIQUE KEY uq_pos_branches_id_business (id, business_id);
 CREATE TABLE pos_branch_business_hours (
   business_id BIGINT UNSIGNED NOT NULL,
   branch_id BIGINT UNSIGNED NOT NULL,
