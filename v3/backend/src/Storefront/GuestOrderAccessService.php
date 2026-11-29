@@ -63,20 +63,26 @@ final readonly class GuestOrderAccessService
     }
 
     /** @return array<string,mixed>|null */
-    public function findActiveByToken(string $token): ?array
+    public function findActiveByToken(int $businessId, int $branchId, string $token): ?array
     {
-        if (strlen($token) !== 43 || !preg_match('/^[A-Za-z0-9_-]{43}$/', $token)) {
+        if ($businessId < 1 || $branchId < 1
+            || strlen($token) !== 43 || !preg_match('/^[A-Za-z0-9_-]{43}$/', $token)) {
             return null;
         }
         $statement = $this->connection->prepare(
             'SELECT business_id, branch_id, order_id, recipient_name_snapshot,
                     recipient_phone_snapshot, expires_at
              FROM pos_storefront_guest_order_access
-             WHERE tracking_token_hash = :token_hash
+             WHERE business_id = :business_id AND branch_id = :branch_id
+               AND tracking_token_hash = :token_hash
                AND revoked_at IS NULL AND expires_at > UTC_TIMESTAMP(3)
              LIMIT 1'
         );
-        $statement->execute(['token_hash' => hash('sha256', $token)]);
+        $statement->execute([
+            'business_id' => $businessId,
+            'branch_id' => $branchId,
+            'token_hash' => hash('sha256', $token),
+        ]);
         $row = $statement->fetch(PDO::FETCH_ASSOC);
         return is_array($row) ? $row : null;
     }
