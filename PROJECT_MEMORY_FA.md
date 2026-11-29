@@ -1006,3 +1006,11 @@ Migration 023 دو جدول pos_sms_marketing_campaigns و pos_sms_marketing_cam
 - برای مصرف گزینه، recipe_version_id جعلی تولید نمی‌شود؛ reservation lines مرجع تخصیص/مصرف هستند.
 - API/UI تعریف مواد اولیه برای گزینه‌ها هنوز وجود ندارد؛ بنابراین قابلیت تنظیم توسط مشتری کامل نیست.
 - static checker `check-v3-option-stock-reservation-contract.php` به workflow اضافه شد. تست‌ها و اجرای migration هنوز انجام نشده‌اند.
+
+## مدیریت اتصال افزودنی به مواد اولیه — 2026-11-30
+- APIهای `GET/PUT /catalog/options/{optionPublicId}/stock-requirements` با permission برابر `catalog.manage` اضافه شدند. PUT دارای CSRF و Same-Origin است.
+- سرویس فقط گزینه و مواد اولیه متعلق به همان business را می‌پذیرد، حداکثر ۳۰ ماده، مقدار مثبت، ضایعات ۰ تا ۱۰۰ و بدون شناسه تکراری؛ جایگزینی در transaction انجام می‌شود.
+- ویرایشگر فرانت‌اند در جزئیات کاتالوگ زیر هر گزینه فعال نمایش داده می‌شود و مقدار مصرف/ضایعات را ذخیره می‌کند.
+- آزادسازی سفارش بدون رزرو برای گزینه موجودی‌محور نیز fail-closed شد.
+- محدودیت فعلی: مدل گزینه سفارش quantity=1 ذخیره می‌کند؛ مقداردهی بر اساس تعداد انتخاب‌شده یا variant هنوز توسعه نیافته است.
+- static checker به workflow اضافه شد؛ اجرای تست‌ها و build هنوز تأیید نشده است.
