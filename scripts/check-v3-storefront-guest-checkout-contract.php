@@ -15,7 +15,7 @@ $assert = static function (bool $condition, string $message): void {
 
 $assert(str_contains($controller, "attribute('is_https') !== true"), 'Guest checkout must require trusted HTTPS state.');
 $assert(str_contains($controller, 's.checkout_enabled = 1'), 'Guest checkout must require the explicit checkout kill switch.');
-$assert(str_contains($controller, "->consume($scope, $remoteIp, 'order')"), 'Guest order writes must be rate limited before order creation.');
+$assert(str_contains($controller, "->consume(" . '$scope' . ", " . '$remoteIp' . ", 'order')"), 'Guest order writes must be rate limited before order creation.');
 $assert(str_contains($controller, "'source_channel'] = 'storefront'"), 'Public clients must not choose an alternate order channel.');
 $assert(str_contains($controller, '$this->orders->create('), 'Guest checkout must use the shared OrderService.');
 $assert(str_contains($request, "'is_https' => isset($_SERVER['HTTPS'])"), 'HTTPS state must come from the web server, not forwarded headers.');
