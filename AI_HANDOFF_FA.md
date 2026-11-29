@@ -1450,3 +1450,11 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - پیش از ادامه checkout عمومی، باید از مالک محصول درباره الگوی آدرس عمومی فروشگاه تصمیم گرفته شود: slug در دامنه اصلی PersiaCoder.ir، زیردامنه اختصاصی هر فروشگاه، دامنه اختصاصی مشتری، یا ترکیبی از این‌ها. همچنین باید مشخص شود فروشگاه در حالت چندشعبه‌ای، شعبه را از مشتری انتخاب می‌گیرد یا URL به یک شعبه متصل است.
 - دلیل فنی: schema فعلی برای business/branch فقط UUID عمومی دارد و slug/domain ندارد. ثبت سفارش backend به actor با user ID نیاز دارد و idempotency نیز به actorUserId وابسته است. route سفارش فعلی session و permission می‌خواهد. public checkout امن به مدل guest/system، توکن پیگیری، idempotency و کنترل abuse نیاز دارد.
 - تا دریافت تصمیم، endpoint عمومی یا دور زدن session middleware ایجاد نکن. این بخش متوقف است؛ سایر فازهای مستقل پروژه می‌توانند ادامه یابند.
+
+
+## تصمیم نهایی فروشگاه آنلاین — 2026-11-29 (DEC-2026-014)
+- مالک انتخاب کرد: دامنه اختصاصی مشتری و اتصال ثابت هر فروشگاه به یک شعبه. مشتری در checkout شعبه انتخاب نمی‌کند.
+- برای هر business در نسخه اول یک storefront با یک دامنه اصلی داریم. دامنه باید normalized و globally unique داخل دیتابیس نصب مشتری باشد؛ تأیید مالکیت از طریق DNS challenge و آماده‌بودن TLS پیش‌شرط فعال‌سازی عمومی است.
+- migration 026_storefront-domain-branch-binding.sql زیرساخت pos_storefronts را ایجاد می‌کند و FK مرکب (business_id, branch_id) را به pos_branches می‌بندد.
+- ادامه توسعه: مدیریت دامنه/شعبه در پنل storefront، صدور و نمایش challenge یک‌باره و verification DNS، resolver امن Host به storefront تأییدشده، public catalog فقط با اقلام فعال/قابل فروش، guest checkout با actor و idempotency امن، token پیگیری و rate limit، اتصال UI فروشگاه به API و مشاهده سفارش در POS.
+- هیچ endpoint عمومی checkout تا زمان پیاده‌سازی کنترل‌های امنیتی و تست جریان کامل اضافه نشود. وضعیت فاز فروشگاه همچنان باز است.
