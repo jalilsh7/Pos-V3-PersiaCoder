@@ -845,3 +845,23 @@ Migration 023 دو جدول pos_sms_marketing_campaigns و pos_sms_marketing_cam
 - پیش از public checkout باید تصمیم مالک درباره آدرس عمومی فروشگاه و مدل شعبه مشخص شود؛ سپس قرارداد actor سیستمی/مهمان، محدودیت سوءاستفاده، توکن پیگیری و سیاست پذیرش/پرداخت در محل در Backend پیاده‌سازی و تست شود. تا آن زمان endpoint عمومی یا دور زدن احراز هویت اضافه نشود.
 - شواهد: `ORDER_LIFECYCLE_STOREFRONT_V3.md`، `design/STOREFRONT_AND_PUBLIC_CHECKOUT_UX_V3_FA.md`، `OrderService::create()`، `IdempotencyService::execute()` و routeهای `v3/backend/public/index.php` در HEAD مورخ 2026-11-29.
 - وضعیت: مانع تصمیم معماری/محصول؛ هیچ public storefront یا checkout ساخته نشده است.
+
+
+## DEC-2026-014 — دامنه اختصاصی مشتری و اتصال ثابت فروشگاه به شعبه
+- تاریخ: 2026-11-29
+- وضعیت: **قطعی؛ تصمیم نهایی مالک**
+- آدرس عمومی فروشگاه آنلاین فقط از طریق دامنه اختصاصی متعلق به مشتری ارائه می‌شود. الگوی slug روی دامنه اصلی PersiaCoder و زیردامنه اشتراکی/اختصاصی PersiaCoder به‌عنوان URL اصلی فروشگاه انتخاب نشده‌اند.
+- هر فروشگاه آنلاین به یک شعبه مشخص از همان کسب‌وکار متصل است. دامنه فروشگاه به آن شعبه pin می‌شود؛ مشتری در checkout امکان انتخاب شعبه ندارد و سفارش به همان شعبه ثبت می‌شود.
+- در نسخه نخست، برای هر کسب‌وکار یک storefront و یک دامنه اصلی در نظر گرفته می‌شود. پشتیبانی از چند دامنه/alias یا چند storefront برای یک کسب‌وکار نیازمند تصمیم جداگانه است.
+- دامنه تا زمان اثبات مالکیت/کنترل DNS و آماده‌بودن TLS نباید به‌عنوان storefront فعال منتشر شود. دامنه نرمال‌سازی و به‌صورت یکتا در سطح نصب مشتری ثبت می‌شود؛ توکن challenge فقط به‌صورت hash در دیتابیس نگهداری شود.
+- branch_id باید در دیتابیس با business_id همان storefront مقید باشد تا اتصال بین کسب‌وکارها از نظر FK نیز ناممکن شود.
+- checkout عمومی باید business/branch را فقط از دامنه معتبر و تأییدشده resolve کند؛ هرگز branch یا business قابل اعتماد از payload مرورگر دریافت نشود.
+- این تصمیم به معنی آماده‌بودن checkout نیست. guest actor، idempotency مستقل از user، token پیگیری سفارش، rate limiting، سیاست سفارش/پرداخت، و end-to-end UI/API همچنان باید پیاده‌سازی و تست شوند.
+
+
+## STOREFRONT-DOMAIN-BRANCH-01 — تثبیت مدل دامنه و شعبه (2026-11-29)
+- تصمیم مالک در DEC-2026-014 دریافت شد: دامنه اختصاصی مشتری + اتصال ثابت هر فروشگاه به یک شعبه.
+- migration جدید database/v3/migrations/026_storefront-domain-branch-binding.sql جدول pos_storefronts را ایجاد می‌کند: یک storefront برای هر business، branch اجباری با FK مرکب business/branch، دامنه اختصاصی یکتا، hash توکن تأیید دامنه، زمان درخواست/تأیید و وضعیت فعال‌سازی.
+- دامنه تا قبل از verification نباید از resolver عمومی منتشر شود.
+- این بسته فقط تصمیم و زیرساخت دیتابیس را ثبت می‌کند؛ migration اجرا نشده، پنل مدیریت دامنه، DNS/TLS verification، public catalog و guest checkout پیاده‌سازی نشده‌اند.
+- تست SQL و migration runner اجرا نشده‌اند.
