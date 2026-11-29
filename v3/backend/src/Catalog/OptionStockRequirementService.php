@@ -76,7 +76,7 @@ final readonly class OptionStockRequirementService
                 $insert->execute(['business'=>$scope->businessId,'option'=>$optionId,'stock'=>$stockId,'quantity'=>$row['quantity'],'waste'=>$row['waste']]);
             }
             $this->db->commit();
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             if ($this->db->inTransaction()) $this->db->rollBack();
             throw $e;
         }
