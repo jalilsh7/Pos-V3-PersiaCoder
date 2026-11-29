@@ -119,8 +119,8 @@ export function BusinessSettingsWorkspace() {
         <div><span className="ui-eyebrow">BRANCH OPERATING HOURS</span><h1>ساعات کاری شعبه</h1><p>برنامه صندوق و فروشگاه اینترنتی مستقل از یکدیگر تنظیم می‌شوند.</p></div>
         <StatusBadge variant={error ? "danger" : notice ? "success" : "neutral"}>{loading ? "در حال دریافت" : saving ? "در حال ذخیره" : error ? "خطا" : notice ? "ذخیره شد" : "اتصال به سرور"}</StatusBadge>
       </div>
-      {error ? <Notice variant="danger">{error}</Notice> : null}
-      {notice ? <Notice variant="success">{notice}</Notice> : null}
+      {error ? <Notice variant="warning">{error}</Notice> : null}
+      {notice ? <Notice variant="info">{notice}</Notice> : null}
       <Notice variant="info">روزهای هفته بر اساس تقویم ایران نمایش داده می‌شوند. روز بدون بازه زمانی بسته است. تغییرات برای شعبه فعال ذخیره می‌شوند.</Notice>
 
       {channels.map((channel) => (
