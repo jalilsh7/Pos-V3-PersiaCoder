@@ -2032,7 +2032,7 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 - [x] Migration 027 unique key را به (business_id, scope_hash, endpoint_code, key_hash) تغییر می‌دهد و actor_user_id را nullable می‌کند.
 - [x] قرارداد static check به Backend workflow اضافه شد.
 - [ ] اجرای migration و تست database integration در CI.
-- [ ] ساخت rate limiter مستقل tenant/branch و سیاست anti-abuse.
+- [x] ساخت rate limiter مستقل tenant/branch با HMAC IP، ۸ درخواست/۶۰ ثانیه و block پنج‌دقیقه‌ای؛ هنوز route عمومی به آن متصل نشده.
 - [ ] refactor OrderService/OrderRepository برای actor nullable فقط در کانال storefront و بدون جعل user ID.
 - [ ] public order tracking token و guest privacy.
 - [ ] policy ساعت کاری/fulfillment و پرداخت آنلاین.
@@ -2042,3 +2042,6 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 - [x] Refactor اولیه OrderService/OrderRepository برای actor nullable در سفارش مهمان؛ فقط storefront مجاز است، branch context اجباری است و اتصال customer_id موجود برای مهمان رد می‌شود.
 - [ ] افزودن guest identity snapshot امن (نام/تلفن برای pickup و delivery) و tracking token غیرقابل حدس.
 - [ ] rate limiting/anti-abuse پیش از ایجاد route عمومی.
+
+- [ ] اتصال limiter به route عمومی پس از طراحی دقیق Host-to-branch scope و پیش از هر write.
+- [ ] اجرای migration 028 و contract guard در CI.
