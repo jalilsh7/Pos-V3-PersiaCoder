@@ -6,6 +6,8 @@ use PersiaCoder\PosV3\Storefront\BusinessHoursController;
 use PersiaCoder\PosV3\Storefront\BusinessHoursService;
 use PersiaCoder\PosV3\Catalog\CatalogController;
 use PersiaCoder\PosV3\Catalog\CatalogService;
+use PersiaCoder\PosV3\Catalog\OptionStockRequirementController;
+use PersiaCoder\PosV3\Catalog\OptionStockRequirementService;
 use PersiaCoder\PosV3\Media\MediaController;
 use PersiaCoder\PosV3\Inventory\InventoryController;
 use PersiaCoder\PosV3\Inventory\InventoryService;
@@ -300,6 +302,16 @@ try {
         return $catalogController;
     };
 
+
+    $optionStockRequirementController = null;
+    $getOptionStockRequirementController = static function () use (&$optionStockRequirementController, $getConnection): OptionStockRequirementController {
+        if (!$optionStockRequirementController instanceof OptionStockRequirementController) {
+            $optionStockRequirementController = new OptionStockRequirementController(
+                new OptionStockRequirementService($getConnection()),
+            );
+        }
+        return $optionStockRequirementController;
+    };
 
     $mediaController = null;
     $getMediaController = static function () use (&$mediaController, $getConnection, $configuration): MediaController {
@@ -720,6 +732,15 @@ try {
 
     $router->add('PATCH', '/api/v1/catalog/option-groups/{groupPublicId}',
         static fn (Request $request, array $parameters): Response => $getCatalogController()->updateOptionGroup($request, $parameters),
+        [$sessionMiddleware, $makePermissionMiddleware('catalog.manage', false), $csrfMiddleware, $originMiddleware],
+    );
+
+    $router->add('GET', '/api/v1/catalog/options/{optionPublicId}/stock-requirements',
+        static fn (Request $request, array $parameters): Response => $getOptionStockRequirementController()->show($request, $parameters),
+        [$sessionMiddleware, $makePermissionMiddleware('catalog.manage', false)],
+    );
+    $router->add('PUT', '/api/v1/catalog/options/{optionPublicId}/stock-requirements',
+        static fn (Request $request, array $parameters): Response => $getOptionStockRequirementController()->replace($request, $parameters),
         [$sessionMiddleware, $makePermissionMiddleware('catalog.manage', false), $csrfMiddleware, $originMiddleware],
     );
 
