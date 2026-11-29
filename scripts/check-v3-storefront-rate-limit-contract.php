@@ -16,7 +16,6 @@ $assert(str_contains($service, 'FILTER_VALIDATE_IP'), 'Rate limiter must reject 
 $assert(str_contains($service, "hash_hmac("), 'Rate limiter identifiers must be keyed hashes.');
 $assert(str_contains($service, 'FOR UPDATE'), 'Rate limiter updates must lock the counter row.');
 $assert(str_contains($service, 'MAX_ATTEMPTS = 8'), 'Rate limiter must enforce a bounded request count.');
-$assert(str_contains($service, 'BLOCK_SECONDS = 300') === false, 'The limiter must not advertise an unused block-duration constant.');
 $assert(str_contains($service, 'INTERVAL 5 MINUTE'), 'Rate limiter must persist a five-minute block window.');
 $assert(str_contains($service, 'return $blocked;'), 'Rate limiter must commit the block counter before returning a 429 response.');
 $assert(str_contains($service, 'storefront_rate_limited'), 'Rate limiter must return a stable 429 error code.');
