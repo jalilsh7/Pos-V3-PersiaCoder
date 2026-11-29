@@ -157,3 +157,13 @@ MySQL/MariaDB برای بسیاری از دستورات DDL implicit commit ان
 - سرویس هنوز به route عمومی سفارش متصل نشده است؛ تا زمان wiring و تکمیل کنترل‌های تماس/رهگیری، checkout عمومی غیرفعال می‌ماند.
 - Static contract guard: `scripts/check-v3-storefront-rate-limit-contract.php` و به workflow اعتبارسنجی Backend اضافه شد.
 - Migration 028 و سرویس در این محیط روی PHP/MySQL اجرا نشده‌اند؛ تست قراردادی نیز هنوز اجرا نشده است.
+
+
+### Migration 029 — دسترسی خصوصی و رهگیری سفارش مهمان
+- جدول `pos_storefront_guest_order_access` snapshot نام/تلفن مهمان را با order و business/branch مقید می‌کند؛ کلید خارجی مرکب مانع اتصال دسترسی به سفارش شعبه دیگر می‌شود.
+- توکن رهگیری ۳۲ بایت تصادفی رمزنگارانه است؛ فقط SHA-256 آن ذخیره می‌شود و اعتبار آن ۳۰ روز است. امکان revoke در schema وجود دارد.
+- توکن خام در پاسخ ایجاد سفارش فقط یک‌بار به کلاینت داده می‌شود. پاسخ idempotency در حال حاضر با AES-256-GCM رمزگذاری می‌شود؛ بنابراین نسخه replay شده نیز می‌تواند همان توکن را تا زمان retention بازیابی کند، بدون ذخیره متن خام در DB.
+- برای takeaway اینترنتی نام و تلفن اجباری شد؛ delivery نیز از اعتبارسنجی موجود نام/تلفن/آدرس استفاده می‌کند. اطلاعات تماس در fulfillment و guest-access snapshot ثبت می‌شود.
+- route عمومی `GET /api/v1/storefront/order-tracking` توکن را از header `X-Storefront-Tracking-Token` می‌گیرد، دامنه verified/enabled و شعبه ثابت را از Host حل می‌کند، با rate limit محافظت می‌شود و اطلاعات تماس/آدرس را برنمی‌گرداند.
+- Static contract guard: `scripts/check-v3-storefront-guest-tracking-contract.php` به backend workflow افزوده شده است.
+- Migration و endpoint در محیط runtime اجرا نشده‌اند؛ PHP lint، contract checks و DB integration هنوز باید اجرا شوند.
