@@ -20,6 +20,7 @@ $assert(str_contains($access, 'TOKEN_BYTES = 32'), 'Guest tracking tokens must h
 $assert(str_contains($access, '$recipientNameLength > 160'), 'Guest contact name length must match the database snapshot column.');
 $assert(str_contains($access, 'TOKEN_TTL_DAYS = 30'), 'Guest tracking credentials must expire.');
 $assert(str_contains($access, 'revoked_at IS NULL AND expires_at > UTC_TIMESTAMP(3)'), 'Expired or revoked guest tracking credentials must not resolve.');
+$assert(str_contains($access, 'WHERE business_id = :business_id AND branch_id = :branch_id'), 'Token resolution helper must require tenant and branch scope.');
 $assert(str_contains($order, "guest_recipient_required"), 'Storefront takeaway orders must require a guest recipient name.');
 $assert(str_contains($order, "guest_phone_invalid"), 'Storefront takeaway orders must require a valid guest phone.');
 $assert(str_contains($order, "'guest_access' => " . '$guestAccess'), 'Guest order creation must return the one-time tracking credential.');
