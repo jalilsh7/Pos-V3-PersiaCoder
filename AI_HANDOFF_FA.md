@@ -1557,3 +1557,7 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - static contract check `scripts/check-v3-guest-idempotency-contract.php` به `.github/workflows/v3-backend-validation.yml` افزوده شده.
 - هیچ endpoint مهمان به این سرویس متصل نشده. پیش از public checkout باید rate limit/anti-abuse، actor nullable در order repository و audit، tracking token، ساعت/fulfillment policy و payment verification پیاده شود.
 - تغییرات هنوز lint/CI/DB migration runtime نشده‌اند.
+
+- OrderService::create اکنون principal nullable می‌گیرد؛ null فقط با `source_channel=storefront` پذیرفته می‌شود. branch context الزامی است. Guest نمی‌تواند customer_id انتخاب کند. تمام استفاده‌های actor در این متد با nullsafe operator انجام می‌شود.
+- OrderRepository::createOrder و createStatusEvent actor nullable دارند؛ schema از قبل `created_by` و status event actor را nullable تعریف کرده است. AuditLogService نیز nullable actor را پشتیبانی می‌کند.
+- همچنان route عمومی ایجاد سفارش وجود ندارد. پیش از route باید guest contact snapshot، tracking secret/token، rate limit و anti-abuse پیاده شود.
