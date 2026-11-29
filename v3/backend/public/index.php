@@ -537,9 +537,12 @@ try {
     );
 
     $publicStorefrontController = null;
-    $getPublicStorefrontController = static function () use (&$publicStorefrontController, $getConnection): PublicStorefrontController {
+    $getPublicStorefrontController = static function () use (&$publicStorefrontController, $getConnection, $configuration): PublicStorefrontController {
         if (!$publicStorefrontController instanceof PublicStorefrontController) {
-            $publicStorefrontController = new PublicStorefrontController($getConnection());
+            $publicStorefrontController = new PublicStorefrontController(
+                $getConnection(),
+                new PrivateMediaStorage($configuration->privateStoragePath),
+            );
         }
         return $publicStorefrontController;
     };
@@ -547,6 +550,10 @@ try {
     // Resolve public tenant and branch only from the verified Host mapping.
     $router->add('GET', '/api/v1/storefront/catalog',
         static fn (Request $request): Response => $getPublicStorefrontController()->catalog($request),
+    );
+
+    $router->add('GET', '/api/v1/storefront/media/{mediaPublicId}',
+        static fn (Request $request, array $parameters): Response => $getPublicStorefrontController()->media($request, $parameters),
     );
 
     $router->add('GET', '/api/v1/storefront/settings',
