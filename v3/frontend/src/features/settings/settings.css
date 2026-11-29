@@ -17,3 +17,20 @@
 .business-settings-footer { justify-content:flex-end; padding-top:5px; }
 .business-settings-footer > span { display:flex; align-items:center; gap:6px; margin-left:auto; color:var(--pc-muted); font-size:9px; }
 @media(max-width:700px) { .business-settings-heading { align-items:flex-start; flex-direction:column; } .business-settings-fields, .business-settings-hours { grid-template-columns:1fr; } .business-settings-days { grid-template-columns:repeat(2,minmax(0,1fr)); } .business-settings-footer { align-items:stretch; flex-direction:column; } .business-settings-footer > span { margin-left:0; } .business-settings-footer .ui-button { width:100%; } }
+
+.business-hours-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.business-hours-day { border:1px solid var(--pc-line); border-radius:11px; padding:11px; display:flex; flex-direction:column; gap:10px; min-width:0; }
+.business-hours-day-toggle { display:flex; align-items:center; gap:8px; color:var(--pc-ink); font-size:11px; }
+.business-hours-day-toggle input, .business-hours-check input { accent-color:var(--pc-brand); }
+.business-hours-time-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.business-hours-time-fields label, .business-hours-actions label { display:flex; flex-direction:column; gap:5px; color:var(--pc-muted); font-size:10px; }
+.business-hours-time-fields input, .business-hours-actions input, .business-hours-actions select { width:100%; min-width:0; border:1px solid var(--pc-line); border-radius:8px; padding:8px; background:var(--pc-surface, white); color:var(--pc-ink); font:inherit; }
+.business-hours-closed { color:var(--pc-muted); font-size:10px; }
+.business-hours-actions { display:flex; align-items:flex-end; flex-wrap:wrap; gap:12px; }
+.business-hours-actions > label { flex:1 1 150px; }
+.business-hours-actions .business-hours-check { flex-direction:row; align-items:center; flex:1 1 190px; min-height:36px; }
+.business-hours-exceptions { display:flex; flex-direction:column; gap:8px; padding-top:10px; border-top:1px solid var(--pc-line); }
+.business-hours-exceptions > div { display:flex; align-items:center; flex-wrap:wrap; gap:10px; font-size:10px; color:var(--pc-muted); }
+.business-hours-exceptions strong { color:var(--pc-ink); }
+.business-hours-exceptions small { flex-basis:100%; }
+@media(max-width:700px) { .business-hours-grid { grid-template-columns:1fr; } .business-hours-actions { align-items:stretch; flex-direction:column; } .business-hours-actions > label { width:100%; } }
