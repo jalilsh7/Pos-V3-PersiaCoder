@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Globe2, RefreshCw, Save, ShieldCheck, Store } from "lucide-react";
+import { Globe2, RefreshCw, Save, ShieldCheck } from "lucide-react";
 import { Button, Notice, StatusBadge, Surface, TextField, SelectField } from "../../shared/ui";
 import { ApiError, getStorefrontSettings, saveStorefrontSettings, verifyStorefrontDomain, type StorefrontDomainChallenge, type StorefrontSettings } from "../../shared/api/client";
 import "./storefront.css";
@@ -74,8 +74,8 @@ export function StorefrontWorkspace() {
         <StatusBadge variant={current?.domain_verified_at ? "success" : "warning"}>{current?.domain_verified_at ? "دامنه تأییدشده" : "راه‌اندازی نشده"}</StatusBadge>
       </div>
       <Notice variant="info">هر فروشگاه به یک شعبه ثابت متصل است. مشتری هنگام سفارش شعبه انتخاب نمی‌کند و سفارش‌ها به همان شعبه ارسال می‌شوند.</Notice>
-      {error ? <Notice variant="danger">{error}</Notice> : null}
-      {message ? <Notice variant="success">{message}</Notice> : null}
+      {error ? <Notice variant="warning">{error}</Notice> : null}
+      {message ? <Notice variant="info">{message}</Notice> : null}
       <Surface padding="md" className="storefront-preview">
         <div className="business-settings-panel-heading"><span className="business-settings-icon"><Globe2 size={17} /></span><div><h2>دامنه اختصاصی فروشگاه</h2><p>دامنه‌ای که مالکیت آن را دارید وارد کنید؛ بدون https و مسیر</p></div></div>
         {loading ? <p>در حال دریافت تنظیمات...</p> : <>
@@ -93,7 +93,7 @@ export function StorefrontWorkspace() {
         {!current.domain_verified_at ? <><p className="storefront-verification-help">رکورد TXT زیر را در DNS دامنه ثبت کنید. پس از انتشار DNS، دکمه بررسی را بزنید.</p>
           {challenge ? <div className="storefront-dns-record"><small>نام رکورد TXT</small><code>{challenge.verification_record}</code><small>مقدار رکورد</small><code>{challenge.verification_value}</code></div> : <Notice variant="warning">برای مشاهده مقدار رکورد تأیید، دامنه را دوباره ذخیره کنید. مقدار توکن فقط هنگام ایجاد challenge نمایش داده می‌شود.</Notice>}
           <Button variant="secondary" onClick={verify} disabled={verifying}>{verifying ? "در حال بررسی DNS..." : <><ShieldCheck size={14} /> بررسی رکورد DNS</>}</Button>
-        </> : <Notice variant="success">رکورد مالکیت دامنه تأیید شده است. اتصال عمومی دامنه و گواهی TLS هنوز باید در زیرساخت انتشار پیکربندی شوند.</Notice>}
+        </> : <Notice variant="info">رکورد مالکیت دامنه تأیید شده است. اتصال عمومی دامنه و گواهی TLS هنوز باید در زیرساخت انتشار پیکربندی شوند.</Notice>}
       </Surface> : null}
       <Notice variant="warning">این بخش فعلاً مدیریت دامنه و اتصال شعبه را انجام می‌دهد. نمایش منوی عمومی، ثبت سفارش مهمان، پرداخت آنلاین، رهگیری سفارش و فعال‌سازی نهایی دامنه هنوز تکمیل نشده‌اند.</Notice>
     </div>
