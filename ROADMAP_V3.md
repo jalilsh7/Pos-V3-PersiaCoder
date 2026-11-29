@@ -1948,3 +1948,14 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 - دامنه تأییدنشده یا فاقد TLS نباید از resolver عمومی فعال شود. public checkout هنوز پیاده‌سازی نشده است.
 - کارهای باقی‌مانده: UI مدیریت دامنه و شعبه، DNS/TLS verification، public host resolver، public catalog، guest checkout امن، order tracking، rate limiting و تست end-to-end.
 - migration هنوز اجرا/اعتبارسنجی نشده؛ فاز 7 باز است.
+
+
+## 2026-11-29 — پیاده‌سازی مدیریت دامنه فروشگاه
+- [x] API محافظت‌شده برای خواندن/ثبت تنظیمات دامنه و شعبه و بررسی DNS TXT.
+- [x] ذخیره hash توکن challenge و عدم فعال‌سازی خودکار دامنه قبل از verification.
+- [x] UI مدیریت دامنه اختصاصی و انتخاب شعبه ثابت.
+- [x] جلوگیری از تداخل دامنه با رکورد کسب‌وکار دیگر از طریق تراکنش و قفل ردیف.
+- [ ] اجرای migration 026 و تست SQL / PHP lint / frontend typecheck & build.
+- [ ] اتصال دامنه در وب‌سرور و صدور/اعتبارسنجی TLS.
+- [ ] public host resolver امن، public catalog و guest checkout متصل به چرخه سفارش POS.
+- وضعیت: بخش مدیریت دامنه در کد اضافه شده؛ storefront end-to-end و فاز 7 تکمیل نشده‌اند.
