@@ -112,7 +112,7 @@ final readonly class StorefrontSettingsService
                 throw new HttpException(409, 'storefront_domain_in_use', 'این دامنه قبلاً برای فروشگاه دیگری ثبت شده است.');
             }
             throw $exception;
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             if ($this->connection->inTransaction()) $this->connection->rollBack();
             throw $exception;
         }
@@ -161,11 +161,24 @@ final readonly class StorefrontSettingsService
             throw new HttpException(422, 'storefront_domain_not_verified', 'رکورد DNS هنوز پیدا نشد یا مقدار آن صحیح نیست. پس از ثبت رکورد، دوباره بررسی کنید.');
         }
 
+        // Bind verification to the exact challenge that was checked. If settings were
+        // rotated while DNS was being queried, the stale token must not verify the new domain.
         $update = $this->connection->prepare(
-            'UPDATE pos_storefronts SET domain_verified_at = UTC_TIMESTAMP(3)
-             WHERE business_id = :business_id AND domain_verified_at IS NULL'
+            'UPDATE pos_storefronts
+             SET domain_verified_at = UTC_TIMESTAMP(3)
+             WHERE business_id = :business_id
+               AND custom_domain = :custom_domain
+               AND domain_verification_token_hash = :token_hash
+               AND domain_verified_at IS NULL'
         );
-        $update->execute(['business_id' => $scope->businessId]);
+        $update->execute([
+            'business_id' => $scope->businessId,
+            'custom_domain' => (string) $row['custom_domain'],
+            'token_hash' => (string) $row['domain_verification_token_hash'],
+        ]);
+        if ($update->rowCount() !== 1) {
+            throw new HttpException(409, 'storefront_domain_challenge_changed', 'تنظیمات دامنه هنگام بررسی تغییر کرده است. صفحه را تازه‌سازی و دوباره تلاش کنید.');
+        }
         return ['verified' => true, 'custom_domain' => (string) $row['custom_domain']];
     }
 
