@@ -901,3 +901,12 @@ Migration 023 دو جدول pos_sms_marketing_campaigns و pos_sms_marketing_cam
 - commit: `c93ac1738b66e5eb32c5d7ea9993ab25e8517fa5`.
 - هنوز تصویر عمومی ارائه نشده، چون فایل‌ها در `PrivateMediaStorage` خارج از document root و خصوصی هستند؛ public media endpoint بدون سیاست انتشار و کنترل دسترسی مناسب ایجاد نمی‌شود. وضعیت موجودی/قابلیت سفارش branch نیز هنوز در کاتالوگ محاسبه نمی‌شود؛ بنابراین این خروجی را نباید به‌عنوان فهرست قطعی اقلام قابل سفارش معرفی کرد.
 - اعتبارسنجی runtime همچنان انجام نشده: PHP lint، اجرای migration، تست SQL/HTTP و build در این محیط در دسترس نیستند.
+
+
+### تصاویر عمومی فروشگاه — 2026-11-29
+- `PublicStorefrontController` اکنون برای دسته‌ها و محصولات دارای media attachment، `image_url` نسبی برمی‌گرداند: `/api/v1/storefront/media/{mediaPublicId}`.
+- مسیر GET تصویر فقط در صورتی فایل را می‌خواند که Host به storefront تأییدشده و فعال با branch فعال resolve شود و همان asset به محصول فعال/غیرآرشیوی یا دسته فعال همان business متصل باشد. شناسه رسانه در business دیگر قابل resolve نیست.
+- فایل از `PrivateMediaStorage` خارج از document root خوانده می‌شود؛ `storage_key` و مسیر filesystem هرگز در پاسخ عمومی افشا نمی‌شوند. پاسخ فقط MIME ثبت‌شده، طول واقعی، `nosniff` و CSP محدود دارد و cache عمومی immutable برای public ID استفاده می‌کند.
+- Wiring در `v3/backend/public/index.php` انجام شد؛ DI از همان private storage path تنظیمات برنامه استفاده می‌کند.
+- commits: `de53ee1c7c05957edd136304ec4e6822f9d71804`, `ef182e31725acd2c357b9157bd55e6ae1f6a952f`, `12e4c68a3e79a05038c86dd0ad4752ac5f286448`.
+- یادداشت ممیزی: در جریان اصلاح فایل، separatorهای namespace در controller به backslash استاندارد PHP برگردانده شد. PHP lint هنوز اجرا نشده؛ syntax و SQL runtime باید در CI/محیط PHP تأیید شود.
