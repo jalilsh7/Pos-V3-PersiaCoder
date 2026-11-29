@@ -1466,3 +1466,11 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - `pos_storefronts` domain challenge را به صورت hash نگه می‌دارد. ذخیره مجدد challenge قبلی را باطل و storefront را disabled می‌کند.
 - Important: do not expose public checkout until host resolver trusts only verified domain, TLS is provisioned, branch/business scope is resolved server-side, guest actor/idempotency/tracking/rate limits are implemented, and integration tests pass.
 - Not verified yet: migration execution, PHP lint, TS build, DNS integration, TLS, public order path.
+
+
+## وضعیت ممیزی آخر storefront — 2026-11-29
+- `StorefrontSettingsService.php`: syntax مربوط به catch Throwable اصلاح شد؛ ثبت verification اکنون به hash و domain دقیق challenge خوانده‌شده مقید است تا race بین DNS lookup و ذخیره challenge، تأیید اشتباه ایجاد نکند.
+- `026_storefront-domain-branch-binding.sql`: index مرکب `uq_pos_branches_business_id_id` در migration 005 وجود دارد؛ دستور ALTER تکراری از migration 026 حذف شد.
+- `storefront.manage` در migration 003 وجود دارد؛ API signatures و UI component exports/props متنی تطبیق داده شدند.
+- commits: `2a8564c0918f253bccdfab0d5b9f43f8450ba643`, `8a9b1d3c115e3aa411676d77f64459df5e6e7cc0`.
+- هیچ تست/بیلدی اجرا نشده است. CI workflows فعلی فقط دستی (`workflow_dispatch`) هستند؛ امکان dispatch از اتصال فعلی فراهم نبود. قبل از public resolver باید migration و backend/frontend validation اجرا و سپس DNS/TLS واقعی تست شوند.
