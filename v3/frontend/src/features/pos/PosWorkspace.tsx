@@ -658,7 +658,7 @@ export function PosWorkspace() {
                 <div className="pos-receipt-item" key={`${createdOrder.id}-${index}`}>
                   <div><strong>{item.name}{item.variant_name ? ` · ${item.variant_name}` : ""}</strong><small>{item.quantity} × {money(item.unit_price_amount)} تومان</small></div>
                   <b>{money(item.line_total_amount)} تومان</b>
-                  {item.options.length ? <small className="pos-receipt-options">{item.options.map((option) => `${option.group_name}: ${option.name}${option.quantity > 1 ? ` × ${money(option.quantity)}` : ""}`).join("، ")}</small> : null}
+                  {item.options.length ? <small className="pos-receipt-options">{item.options.map((option) => `${option.group_name}: ${option.name}${option.quantity > 1 ? ` × ${money(Number(option.quantity))}` : ""}`).join("، ")}</small> : null}
                 </div>
               ))}
               <div className="pos-receipt-divider" />
