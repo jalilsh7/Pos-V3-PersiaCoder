@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace PersiaCoder\\PosV3\\Communications\\Sms;
+namespace PersiaCoder\PosV3\Communications\Sms;
 
 interface SmsFormHttpClient extends SmsHttpClient
 {
