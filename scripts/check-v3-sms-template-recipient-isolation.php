@@ -7,7 +7,7 @@ $customerConsent = file_get_contents($root . '/v3/backend/src/Customers/Customer
 $checks = [
     'linked customer must resolve inside the same business and be active' =>
         str_contains($outbox, 'WHERE business_id = ? AND id = ? AND is_active = 1 LIMIT 1')
-        && str_contains($outbox, "if (!is_array($row) || !is_string($row['phone_normalized'] ?? null)) return false;"),
+        && str_contains($outbox, "if (!is_array(\$row) || !is_string(\$row['phone_normalized'] ?? null)) return false;"),
     'linked customer never falls back to a caller supplied guest recipient' =>
         str_contains($outbox, 'A linked customer must never silently fall back')
         && str_contains($outbox, '$recipient = $customerRecipient;'),
