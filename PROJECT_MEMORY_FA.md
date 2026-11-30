@@ -1055,3 +1055,11 @@ Migration 023 دو جدول pos_sms_marketing_campaigns و pos_sms_marketing_cam
 - اصلاح: هر دو route به register.manage تغییر کردند. scripts/check-v3-order-payments.php نیز guard قراردادی دارد که routeها را با permission موجود در RBAC seed تطبیق می‌دهد.
 - وضعیت: اصلاح route و guard قراردادی با Backend CI موفق در PHP 8.2/8.3/8.4 تأیید شد: runهای 46511435088 و 46511440978.
 - محدودیت: تست API با نقش‌های واقعی و منفی، browser/E2E و staging هنوز انجام نشده‌اند.
+
+
+## Security middleware progress — 2026-12-01
+- Real `PermissionMiddleware` integration tests now cover authorized cashier pass-through, denied finance permission, missing principal rejection, and propagation of resolved business scope to the handler.
+- A route contract check audits mutating routes for session + CSRF + Same-Origin middleware. Login is the only explicit unauthenticated mutation exception and still requires Same-Origin.
+- Backend CI passed on `996b4e8e` for PHP 8.2/8.3/8.4: https://github.com/jalilsh7/Pos-V3-PersiaCoder/actions/runs/46513210812
+- Database CI on `6e389335` passed MySQL 8.4 and MariaDB 10.6; Backend CI on the same commit also passed.
+- Do not describe this as full HTTP pipeline/E2E coverage yet. Next: test actual session middleware + permission/scope + CSRF + origin chain via Router dispatch.
