@@ -259,4 +259,76 @@ try {
 }
 $assert($fullyRefundedPaymentBlocked, 'A fully refunded order accepted a new cash capture.');
 
+
+$cashRegisters = new \\PersiaCoder\\PosV3\\Finance\\CashRegisterService(
+    $pdo,
+    str_repeat('ci-cash-register-integration-key-', 2),
+);
+
+// A zero-variance close must close the session and preserve the counted/expected values.
+$closeBalanced = $cashRegisters->closeSession(
+    $actor, $scope, $sessionPublicId,
+    ['counted_cash_amount' => 0],
+    'ci-cash-close-balanced-0001', $requestId, $ip,
+);
+$assert($closeBalanced['body']['data']['status'] === 'closed'
+    && $closeBalanced['body']['data']['expected_cash_amount'] === 0
+    && $closeBalanced['body']['data']['counted_cash_amount'] === 0
+    && $closeBalanced['body']['data']['difference_amount'] === 0,
+    'A balanced cash session did not close with a zero variance.');
+
+// Exercise the supported session lifecycle with a float, cash-in/out and a variance review.
+$open = $cashRegisters->openSession(
+    $actor, $scope, $registerPublicId,
+    ['opening_amount' => 5000],
+    'ci-cash-open-review-0001', $requestId, $ip,
+);
+$reviewSessionId = (string) $open['body']['data']['session']['id'];
+$assert($open['body']['data']['session']['expected_cash_amount'] === 5000,
+    'Opening float was not included in the expected cash balance.');
+
+$cashIn = $cashRegisters->createManualMovement(
+    $actor, $scope, $reviewSessionId,
+    ['direction' => 'in', 'amount' => 500, 'reason' => 'CI cash deposit'],
+    'ci-cash-manual-in-0001', $requestId, $ip,
+);
+$assert($cashIn['body']['data']['expected_cash_amount'] === 5500,
+    'Manual cash-in did not increase the expected balance.');
+
+$cashOut = $cashRegisters->createManualMovement(
+    $actor, $scope, $reviewSessionId,
+    ['direction' => 'out', 'amount' => 1000, 'reason' => 'CI petty cash withdrawal'],
+    'ci-cash-manual-out-0001', $requestId, $ip,
+);
+$assert($cashOut['body']['data']['expected_cash_amount'] === 4500,
+    'Manual cash-out did not decrease the expected balance.');
+
+$closeVariance = $cashRegisters->closeSession(
+    $actor, $scope, $reviewSessionId,
+    ['counted_cash_amount' => 4400],
+    'ci-cash-close-variance-0001', $requestId, $ip,
+);
+$assert($closeVariance['body']['data']['status'] === 'requires_review'
+    && $closeVariance['body']['data']['expected_cash_amount'] === 4500
+    && $closeVariance['body']['data']['counted_cash_amount'] === 4400
+    && $closeVariance['body']['data']['difference_amount'] === -100,
+    'A cash session variance did not enter requires_review with the correct signed difference.');
+
+$review = $cashRegisters->reviewSession(
+    $actor, $scope, $reviewSessionId,
+    ['review_note' => 'CI variance checked and accepted'],
+    'ci-cash-review-0001', $requestId, $ip,
+);
+$assert($review['body']['data']['status'] === 'closed'
+    && $review['body']['data']['reviewed'] === true,
+    'A reviewed cash session did not transition from requires_review to closed.');
+
+$registerRows = $cashRegisters->list($scope)['registers'];
+$reviewedRegister = array_values(array_filter(
+    $registerRows,
+    static fn (array $register): bool => $register['id'] === $registerPublicId,
+))[0] ?? null;
+$assert(is_array($reviewedRegister) && $reviewedRegister['active_session'] === null,
+    'A closed and reviewed register still exposes an active session.');
+
 echo "V3 cash payment/refund MySQL integration checks passed." . PHP_EOL;
