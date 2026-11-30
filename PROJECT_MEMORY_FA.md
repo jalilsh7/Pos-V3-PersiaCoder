@@ -1063,3 +1063,11 @@ Migration 023 دو جدول pos_sms_marketing_campaigns و pos_sms_marketing_cam
 - Backend CI passed on `996b4e8e` for PHP 8.2/8.3/8.4: https://github.com/jalilsh7/Pos-V3-PersiaCoder/actions/runs/46513210812
 - Database CI on `6e389335` passed MySQL 8.4 and MariaDB 10.6; Backend CI on the same commit also passed.
 - Do not describe this as full HTTP pipeline/E2E coverage yet. Next: test actual session middleware + permission/scope + CSRF + origin chain via Router dispatch.
+
+
+## Mutating-route middleware order hardening — 2026-12-01
+- Audited 69 mutating API routes. 66 permission-protected routes previously performed DB-backed permission/scope resolution before CSRF and Same-Origin checks.
+- Reordered all 66 to: session authentication → CSRF → Same-Origin → permission/scope. Login, password change, and logout retain their distinct intended chains.
+- Added an automated route contract assertion for exact guard order and aligned cash payment/refund route contract tests.
+- Backend CI passed on commit `ed5f38a4` (PHP 8.2/8.3/8.4): https://github.com/jalilsh7/Pos-V3-PersiaCoder/actions/runs/46514041744
+- Full live browser/staging security verification remains pending.
