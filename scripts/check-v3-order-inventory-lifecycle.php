@@ -23,7 +23,7 @@ $assert(strpos($service, '$this->inventoryLifecycle->apply(') < strpos($service,
 $assert(str_contains($lifecycle, 'if ($targetStatus === \'accepted\')'), 'Acceptance reservation hook is missing.');
 $assert(str_contains($lifecycle, 'elseif ($targetStatus === \'completed\')'), 'Completion consumption hook is missing.');
 $assert(str_contains($lifecycle, "['cancelled', 'rejected']"), 'Cancellation/rejection release hook is missing.');
-$assert(str_contains($lifecycle, 'variant_scope_id = :variant_scope'), 'Variant recipe lookup is missing.');
+$assert(str_contains($lifecycle, 'variant_scope_id=:variant_scope'), 'Variant recipe lookup is missing.');
 $assert(str_contains($lifecycle, 'return ($variantId === null ? null : $find($variantId)) ?? $find(null)'), 'Product-level recipe fallback is missing.');
 $assert(str_contains($lifecycle, 'SET quantity_reserved = quantity_reserved +'), 'Reservation balance increment is missing.');
 $assert(str_contains($lifecycle, 'quantity_on_hand - quantity_reserved >='), 'Reservation must enforce available stock.');
