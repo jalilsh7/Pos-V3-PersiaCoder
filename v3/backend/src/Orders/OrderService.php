@@ -344,7 +344,8 @@ final readonly class OrderService
                     }
                     $effectiveUnitPrice = $baseUnitPrice;
                     foreach ($selectedOptions as $selectedOption) {
-                        $effectiveUnitPrice = self::safeAdd($effectiveUnitPrice, (int) $selectedOption['price_delta_amount']);
+                        $optionPrice = (int) $selectedOption['price_delta_amount'] * (int) $selectedOption['quantity'];
+                        $effectiveUnitPrice = self::safeAdd($effectiveUnitPrice, $optionPrice);
                     }
                     if ($effectiveUnitPrice < 0 || $effectiveUnitPrice > self::MAX_AMOUNT) {
                         throw new HttpException(422, 'invalid_calculated_price', 'The calculated item price is outside the allowed range.');
@@ -441,6 +442,7 @@ final readonly class OrderService
                             (string) $option['group_name'],
                             (string) $option['name'],
                             (int) $option['price_delta_amount'],
+                            (string) $option['quantity'],
                         );
                     }
                 }
@@ -882,7 +884,7 @@ final readonly class OrderService
         return [$method, null, null, null];
     }
 
-    /** @return list<array{product_id:string,variant_id:?string,quantity:string,quantity_milli:int,options:list<string>}> */
+    /** @return list<array{product_id:string,variant_id:?string,quantity:string,quantity_milli:int,options:list<array{id:string,quantity:int}>}> */
     private function normalizeItems(mixed $rawItems): array
     {
         if (!is_array($rawItems) || !array_is_list($rawItems) || $rawItems === [] || count($rawItems) > 100) {
@@ -905,13 +907,20 @@ final readonly class OrderService
                 throw new HttpException(422, 'invalid_order_options', 'Options must be a list of up to 30 option identifiers.');
             }
             $normalizedOptions = [];
-            foreach ($options as $optionId) {
+            foreach ($options as $optionSelection) {
+                // Legacy clients may still send an option UUID string; quantity defaults to one.
+                $optionId = is_string($optionSelection) ? $optionSelection : ($optionSelection['id'] ?? null);
+                $optionQuantity = is_string($optionSelection) ? 1 : ($optionSelection['quantity'] ?? 1);
                 if (!is_string($optionId) || !self::isUuid($optionId)) {
                     throw new HttpException(422, 'invalid_order_option', 'An option identifier is invalid.');
                 }
-                $normalizedOptions[] = $optionId;
+                if (!is_int($optionQuantity) || $optionQuantity < 1 || $optionQuantity > 100) {
+                    throw new HttpException(422, 'invalid_order_option_quantity', 'Option quantity must be a whole number between 1 and 100.');
+                }
+                $normalizedOptions[] = ['id' => $optionId, 'quantity' => $optionQuantity];
             }
-            if (count($normalizedOptions) !== count(array_unique($normalizedOptions))) {
+            $normalizedIds = array_column($normalizedOptions, 'id');
+            if (count($normalizedIds) !== count(array_unique($normalizedIds))) {
                 throw new HttpException(422, 'duplicate_order_option', 'An option may only be selected once per item.');
             }
             $items[] = [
@@ -934,11 +943,12 @@ final readonly class OrderService
         foreach ($groups as $group) {
             $groupId = (int) $group['id'];
             $groupSelected = [];
-            foreach ($unmatched as $index => $optionPublicId) {
-                $option = $this->orders->findOptionForUpdate($businessId, $groupId, $optionPublicId);
+            foreach ($unmatched as $index => $optionSelection) {
+                $option = $this->orders->findOptionForUpdate($businessId, $groupId, $optionSelection['id']);
                 if ($option !== null) {
                     $option['group_id'] = $groupId;
                     $option['group_name'] = (string) $group['name'];
+                    $option['quantity'] = (int) $optionSelection['quantity'];
                     $groupSelected[] = $option;
                     unset($unmatched[$index]);
                 }
