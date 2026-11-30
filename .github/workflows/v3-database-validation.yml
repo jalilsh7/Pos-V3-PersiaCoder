@@ -7,6 +7,7 @@ on:
     paths:
       - 'database/v3/schema.sql'
       - 'database/v3/migrations/**'
+      - 'database/v3/bin/**'
       - 'v3/backend/src/Orders/OrderInventoryLifecycleService.php'
       - 'scripts/check-v3-order-inventory-integration.php'
       - '.github/workflows/v3-database-validation.yml'
