@@ -159,3 +159,13 @@ workflow جداگانه v3-database-validation.yml برای MySQL 8.4 و MariaDB
 - دسترسی نیازمند نشست و `catalog.manage` است؛ PUT با CSRF و Same-Origin محافظت می‌شود.
 - PUT فهرست کامل الزامات آن گزینه را به‌صورت تراکنشی جایگزین می‌کند. هر ماده باید در همان کسب‌وکار باشد؛ مقدار مثبت و ضایعات ۰ تا ۱۰۰ است.
 - رابط کاربری مدیریت در جزئیات محصول، زیر هر گزینه فعال قرار دارد.
+
+
+## به‌روزرسانی وضعیت تأییدشده — ۳۰ نوامبر ۲۰۲۶، commit d1bf522
+- HEAD شاخه main در این بسته: `d1bf522ef77a37831be816a45c00ddb129610a26`.
+- GitHub Actions run `46501111399` برای workflow `V3 Backend Validation` با نتیجه موفق در هر سه job PHP 8.2، PHP 8.3 و PHP 8.4 تکمیل شد.
+- در هر سه نسخه، PHP syntax validation و بررسی‌های bootstrap، HTTP kernel، database config، auth guard، scope انبار، route/security رسپی، inventory draft، چرخه سفارش تا مصرف رسپی، pagination/timezone، cash payment ledger، guest storefront idempotency/rate-limit/tracking/checkout safety، business-hours، option stock reservation/management و تست legacy SMS parser و National Payamak SmartSMS adapter موفق شدند.
+- خطاهای قبلی checkerها اصلاح شدند؛ از جمله assertion ساعات کاری که متغیر `$scope` را ناخواسته interpolate می‌کرد. commit اصلاح: `d1bf522ef77a37831be816a45c00ddb129610a26`.
+- این نتیجه فقط همان backend syntax/contract و SMS tests فهرست‌شده را تأیید می‌کند؛ frontend build/typecheck، اجرای migration روی MySQL/MariaDB، تست واقعی DB/concurrency، E2E مرورگر، staging و پذیرش عملیاتی از این run اثبات نمی‌شوند.
+- Checkout عمومی همچنان hard-disabled است و تا تکمیل و پذیرش inventory، payment verification/reconciliation، availability و safety فعال نخواهد شد.
+- محدودیت باقی‌مانده: در مدل فعلی انتخاب گزینه سفارش، quantity به‌صورت مستقل برای هر گزینه ثبت نمی‌شود؛ مصرف چندتایی/variant-specific افزودنی‌ها باید پیش از پذیرش نهایی تکمیل شود.
