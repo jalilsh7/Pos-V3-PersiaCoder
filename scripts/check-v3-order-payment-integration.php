@@ -184,7 +184,10 @@ $insertRoleUser->execute([
     'display_name' => 'CI Branch Cashier',
 ]);
 $branchCashierUserId = (int) $pdo->lastInsertId();
-$cashierRoleId = (int) $roleIdStatement->execute(['code' => 'cashier']) && $roleIdStatement->fetchColumn();
+$roleIdStatement->execute(['code' => 'cashier']);
+$cashierRoleIdValue = $roleIdStatement->fetchColumn();
+if ($cashierRoleIdValue === false) throw new RuntimeException('The cashier role is missing after migrations.');
+$cashierRoleId = (int) $cashierRoleIdValue;
 $pdo->prepare(
     'INSERT INTO app_user_branch_roles (user_id, branch_id, role_id)
      VALUES (:user_id, :branch_id, :role_id)'
