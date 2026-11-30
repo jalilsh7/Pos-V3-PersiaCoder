@@ -1047,3 +1047,11 @@ Migration 023 دو جدول pos_sms_marketing_campaigns و pos_sms_marketing_cam
 - Database engine validation run `46509558428` با نتیجه success در هر دو job MariaDB 10.6 و MySQL 8.4 کامل شد؛ نصب baseline، بررسی metadata/constraints و اجرای guarded installer و checksum migration runner موفق شدند.
 - این دو run خطای صفحه‌بندی مشتریان را در اجرای یکپارچه DB پوشش داده و رفع‌شدن آن را تأیید می‌کنند. تست‌های UI/E2E مرورگر، تست دستی واقعی، staging/production و فعال‌سازی storefront checkout همچنان جداگانه باقی هستند.
 - Storefront checkout همچنان hard-disabled است و نباید صرفاً به‌دلیل سبز شدن CI فعال شود.
+
+
+## FIN-03 — یکپارچگی مجوزهای RBAC صندوق — 2026-12-01
+- یافته: routeهای باز و بستن شیفت در v3/backend/public/index.php از permissionهای cash.session.open و cash.session.close استفاده می‌کردند؛ این کدها در seed مجوزهای database/v3/migrations/003_create-business-scope-and-rbac.sql وجود نداشتند.
+- ریشه ناسازگاری: نقش‌های manager و cashier مجوز register.manage دریافت می‌کنند؛ استفاده از کدهای تعریف‌نشده باعث رد دسترسی این نقش‌ها می‌شد.
+- اصلاح: هر دو route به register.manage تغییر کردند. scripts/check-v3-order-payments.php نیز guard قراردادی دارد که routeها را با permission موجود در RBAC seed تطبیق می‌دهد.
+- وضعیت: اصلاح route و guard قراردادی با Backend CI موفق در PHP 8.2/8.3/8.4 تأیید شد: runهای 46511435088 و 46511440978.
+- محدودیت: تست API با نقش‌های واقعی و منفی، browser/E2E و staging هنوز انجام نشده‌اند.
