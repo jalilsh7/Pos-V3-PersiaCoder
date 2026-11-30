@@ -260,7 +260,7 @@ try {
 $assert($fullyRefundedPaymentBlocked, 'A fully refunded order accepted a new cash capture.');
 
 
-$cashRegisters = new \\PersiaCoder\\PosV3\\Finance\\CashRegisterService(
+$cashRegisters = new \PersiaCoder\PosV3\Finance\CashRegisterService(
     $pdo,
     str_repeat('ci-cash-register-integration-key-', 2),
 );
