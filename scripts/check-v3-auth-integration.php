@@ -249,6 +249,14 @@ $otherBranchId = $businessRepository->createBranch(
     'Pagination Test Branch',
     'Europe/Amsterdam',
 );
+$otherBranchPublicIdQuery = $pdo->prepare(
+    'SELECT public_id FROM pos_branches WHERE id = :branch_id AND business_id = :business_id'
+);
+$otherBranchPublicIdQuery->execute(['branch_id' => $otherBranchId, 'business_id' => $businessId]);
+$otherBranchPublicId = (string) $otherBranchPublicIdQuery->fetchColumn();
+if ($otherBranchPublicId === '') {
+    throw new RuntimeException('Created test branch public ID could not be resolved.');
+}
 $insertOrder = $pdo->prepare(
     "INSERT INTO pos_orders
         (business_id, branch_id, public_id, order_number, source_channel, order_status, payment_status, created_by)
