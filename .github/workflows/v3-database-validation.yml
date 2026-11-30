@@ -13,6 +13,7 @@ on:
       - 'scripts/check-v3-inventory-posting-integration.php'
       - 'scripts/check-v3-order-inventory-integration.php'
       - 'scripts/check-v3-auth-integration.php'
+      - 'scripts/check-v3-customer-integration.php'
       - '.github/workflows/v3-database-validation.yml'
 
 permissions:
