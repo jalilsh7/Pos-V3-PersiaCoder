@@ -302,7 +302,7 @@ final readonly class PublicStorefrontController
         }
 
         $orderQuery = $this->connection->prepare(
-            'SELECT o.id AS internal_order_id, o.public_id, o.order_number, o.order_status, o.payment_status,
+            "SELECT o.id AS internal_order_id, o.public_id, o.order_number, o.order_status, o.payment_status,
                     o.currency_code, o.subtotal_amount, o.tax_amount, o.delivery_fee_amount,
                     o.total_amount, o.created_at, o.accepted_at,
                     f.method AS fulfillment_method, f.status AS fulfillment_status,
@@ -316,7 +316,7 @@ final readonly class PublicStorefrontController
                AND a.tracking_token_hash = :token_hash
                AND a.revoked_at IS NULL AND a.expires_at > UTC_TIMESTAMP(3)
                AND o.source_channel = 'storefront'
-             LIMIT 1'
+             LIMIT 1"
         );
         $orderQuery->execute([
             'business_id' => (int) $storefront['business_id'],
