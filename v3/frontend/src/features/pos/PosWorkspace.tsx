@@ -588,7 +588,7 @@ export function PosWorkspace() {
         </Surface>
       ) : null}
       {createdOrder && createdOrder.orderStatus === "accepted" ? (
-        <Notice variant="success">سفارش پذیرفته شد و برای آماده‌سازی در مرکز سفارش‌ها قرار گرفت.</Notice>
+        <Notice variant="info">سفارش پذیرفته شد و برای آماده‌سازی در مرکز سفارش‌ها قرار گرفت.</Notice>
       ) : null}
       {createdOrder && createdOrder.dueAmount > 0 ? (
         <Surface padding="md" className="pos-payment-panel">
