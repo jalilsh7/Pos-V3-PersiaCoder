@@ -121,8 +121,9 @@ final readonly class CustomerRepository
             $params['search_phone'] = $needle;
         }
         if ($cursor !== null) {
-            $where[] = '(c.updated_at < :cursor_updated_at OR (c.updated_at = :cursor_updated_at AND c.id < :cursor_id))';
-            $params['cursor_updated_at'] = $cursor['updated_at'];
+            $where[] = '(c.updated_at < :cursor_updated_at_before OR (c.updated_at = :cursor_updated_at_equal AND c.id < :cursor_id))';
+            $params['cursor_updated_at_before'] = $cursor['updated_at'];
+            $params['cursor_updated_at_equal'] = $cursor['updated_at'];
             $params['cursor_id'] = $cursor['id'];
         }
         $sql = 'SELECT c.id AS cursor_id, c.public_id, c.name, c.phone_display, c.notes, c.is_active, c.created_at, c.updated_at,
