@@ -1671,3 +1671,12 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - این سناریوی جدید فعلاً فقط از نظر نحو PHP در CI بررسی شده است؛ اجرای خود تست یکپارچه به MySQL/MariaDB مهاجرت‌یافته نیاز دارد و هنوز در CI اجرا نشده است. بنابراین رزرو/مصرف واقعی افزودنی با تعداد مستقل هنوز تأیید عملیاتی نشده است.
 - تست‌های واقعی دیگر در همان فایل همچنان شامل رزرو/مصرف/آزادسازی، تکرار idempotent، کمبود موجودی و محدودیت شعبه هستند؛ اجرای آن‌ها نیز نیازمند پایگاه داده آماده است.
 - محدودیت‌های قبلی پابرجاست: تست مرورگر/E2E، هم‌زمانی چند درخواست، مهاجرت واقعی روی MySQL/MariaDB و استقرار staging هنوز تأیید نشده‌اند. Storefront checkout همچنان عمداً غیرفعال است.
+
+
+## تأیید نهایی CI — ۳۰ نوامبر ۲۰۲۶، commit c9b302f2
+- اصلاح اول پارامترهای PDO در فهرست مشتریان کافی نبود؛ اجرای DB در run قبلی با `SQLSTATE[HY093]: Invalid parameter number` در cursor pagination شکست خورد.
+- علت مشخص شد: placeholder نام‌گذاری‌شده `:cursor_updated_at` دو بار در یک SQL statement استفاده شده بود. دو placeholder مستقل `:cursor_updated_at_before` و `:cursor_updated_at_equal` جایگزین شدند و هر دو همان timestamp cursor را دریافت می‌کنند. commit اصلاح: `c9b302f2820dee62e2197eed149d55bb3dd737a4`.
+- Backend Validation run `46509558451` با نتیجه success در PHP 8.2، 8.3 و 8.4 کامل شد؛ همه مراحل syntax و contract شامل inventory، سفارش، pagination/timezone، payment/refund، storefront، ساعات کاری، option stock و SMS parser/SmartSMS adapter موفق بودند.
+- Database engine validation run `46509558428` با نتیجه success در هر دو job MariaDB 10.6 و MySQL 8.4 کامل شد؛ نصب baseline، بررسی metadata/constraints و اجرای guarded installer و checksum migration runner موفق شدند.
+- این دو run خطای صفحه‌بندی مشتریان را در اجرای یکپارچه DB پوشش داده و رفع‌شدن آن را تأیید می‌کنند. تست‌های UI/E2E مرورگر، تست دستی واقعی، staging/production و فعال‌سازی storefront checkout همچنان جداگانه باقی هستند.
+- Storefront checkout همچنان hard-disabled است و نباید صرفاً به‌دلیل سبز شدن CI فعال شود.
