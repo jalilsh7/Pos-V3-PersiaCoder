@@ -2165,3 +2165,11 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 - ممیزی RBAC ناسازگاری routeهای باز/بستن شیفت را پیدا کرد: cash.session.open و cash.session.close در migration 003 seed نشده بودند، درحالی‌که نقش‌های manager و cashier مجوز register.manage دریافت می‌کنند.
 - هر دو route به register.manage تغییر کردند و checker قراردادی scripts/check-v3-order-payments.php اکنون این تطبیق را کنترل می‌کند.
 - این CI فقط backend syntax/contract را تأیید می‌کند؛ تست API با نقش‌های واقعی، browser/E2E و staging همچنان باقی است. فاز مالی/صندوق باز است.
+
+
+### Security middleware verification (2026-12-01)
+- Added real `PermissionMiddleware` integration coverage: authorized cashier reaches the handler and receives resolved `business_scope`; cashier without `finance.manage` is denied; missing principal is rejected with 401.
+- Added a route-contract audit covering all mutating API routes: authenticated session, CSRF, and Same-Origin are required; unauthenticated login is the explicit exception and remains Same-Origin protected.
+- Backend CI passed on commit `996b4e8e` (PHP 8.2/8.3/8.4). The preceding middleware integration run `6e389335` also passed Backend and database CI (MySQL 8.4, MariaDB 10.6).
+- CI: https://github.com/jalilsh7/Pos-V3-PersiaCoder/actions/runs/46513210812
+- Follow-up: add end-to-end request dispatch coverage combining session authentication, permission/scope resolution, CSRF and origin guards; current new tests cover permission middleware integration and static route-chain contracts, not a full live HTTP/database pipeline.
