@@ -7,8 +7,18 @@ $controller = file_get_contents($root . '/v3/backend/src/Finance/OrderPaymentCon
 $routes = file_get_contents($root . '/v3/backend/public/index.php');
 $schema = file_get_contents($root . '/database/v3/schema.sql');
 $orderService = file_get_contents($root . '/v3/backend/src/Orders/OrderService.php');
+$cashRoutes = file_get_contents($root . '/v3/backend/public/index.php');
+$rbacMigration = file_get_contents($root . '/database/v3/migrations/003_create-business-scope-and-rbac.sql');
 
 $checks = [
+    'cash session open and close routes use a permission seeded in RBAC' =>
+        str_contains($cashRoutes, "'/api/v1/cash/registers/{registerPublicId}/sessions'") &&
+        str_contains($cashRoutes, "'/api/v1/cash/sessions/{sessionPublicId}/close'") &&
+        substr_count($cashRoutes, "\$makePermissionMiddleware('register.manage', true)") >= 2 &&
+        str_contains($rbacMigration, "('register.manage', 'Manage cash register sessions and movements')") &&
+        !str_contains($cashRoutes, "\$makePermissionMiddleware('cash.session.open'") &&
+        !str_contains($cashRoutes, "\$makePermissionMiddleware('cash.session.close'"),
+
     'cash payment is protected by the idempotency transaction boundary' =>
         str_contains($service, '$this->idempotency->execute('),
     'order is selected with business/branch scope and row lock' =>
