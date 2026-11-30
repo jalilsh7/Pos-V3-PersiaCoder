@@ -19,7 +19,7 @@ $assert(is_string($service) && str_contains($service, "private const CHANNELS = 
 $assert(str_contains($service, 'new DateTimeZone($timezoneName)') && str_contains($service, "format('N')"), 'Weekly schedule evaluation must use the branch effective timezone and ISO weekday.');
 $assert(str_contains($service, 'pos_branch_business_hour_exceptions') && str_contains($service, 'pos_branch_business_hour_overrides'), 'Date exceptions and temporary overrides must be supported.');
 $assert(str_contains($service, 'return false;') && str_contains($service, 'if (!is_array($schedule)) return false;'), 'Missing or invalid schedules must fail closed.');
-$assert(is_string($publicOrder) && str_contains($publicOrder, "isOpen($scope, 'storefront')"), 'Guest checkout must enforce storefront opening hours.');
+$assert(is_string($publicOrder) && str_contains($publicOrder, 'isOpen($scope, \'storefront\')'), 'Guest checkout must enforce storefront opening hours.');
 $assert(is_string($routes) && str_contains($routes, "'/api/v1/business-hours/weekly'") && str_contains($routes, "'/api/v1/business-hours/exceptions'") && str_contains($routes, "'/api/v1/business-hours/override'"), 'Business hours management routes are incomplete.');
 $assert(is_string($migration) && str_contains($migration, 'uq_pos_branches_id_business') && str_contains($migration, 'JSON_VALID'), 'Business hours migration must preserve tenant scope and valid JSON.');
 
