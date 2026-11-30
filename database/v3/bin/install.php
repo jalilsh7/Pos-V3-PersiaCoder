@@ -12,7 +12,7 @@ try{
  $schemaPath=dirname(__DIR__).'/schema.sql';if(!is_file($schemaPath))throw new RuntimeException('V3 baseline schema.sql was not found.');
  $started=microtime(true);$statementCount=PosV3DatabaseTools::executeSqlFile($pdo,$schemaPath);
  $tableCount=(int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_type='BASE TABLE'")->fetchColumn();
- if($tableCount!==58)throw new RuntimeException("Baseline verification failed: expected 58 tables, found {$tableCount}. Recreate the incomplete database before retrying.");
+ if($tableCount!==61)throw new RuntimeException("Baseline verification failed: expected 61 tables, found {$tableCount}. Recreate the incomplete database before retrying.");
  $checksum=hash_file('sha256',$schemaPath);$elapsed=(int)round((microtime(true)-$started)*1000);
   $pdo->beginTransaction();
  try{
