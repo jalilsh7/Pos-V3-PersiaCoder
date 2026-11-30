@@ -164,8 +164,8 @@ $consentReplay = $service->recordMarketingSmsConsent(
 );
 $assert($consentReplay['replayed'] === true, 'Consent grant retry was not idempotent.');
 $consentState = $service->get($scope, $customerId)['marketing_consent'];
-$assert($consentState['decision'] === 'granted' && count($consentState['history']) === 1,
-    'Consent current state or append-only history is incorrect.');
+$assert($consentState['decision'] === 'stale' && count($consentState['history']) === 1,
+    'Phone-change invalidation or append-only consent history is incorrect.');
 
 $missingEvidenceBlocked = false;
 try {
