@@ -246,6 +246,7 @@ final readonly class OrderRepository
         string $groupName,
         string $optionName,
         int $priceDelta,
+        string $quantity = '1',
     ): void {
         $statement = $this->connection->prepare(
             'INSERT INTO pos_order_item_options
@@ -253,7 +254,7 @@ final readonly class OrderRepository
                  group_name_snapshot, option_name_snapshot, price_delta_amount, quantity)
              VALUES
                 (:business_id, :branch_id, :order_item_id, :option_group_id, :option_id,
-                 :group_name_snapshot, :option_name_snapshot, :price_delta_amount, 1)'
+                 :group_name_snapshot, :option_name_snapshot, :price_delta_amount, :quantity)'
         );
         $statement->execute([
             'business_id' => $businessId,
@@ -264,6 +265,7 @@ final readonly class OrderRepository
             'group_name_snapshot' => $groupName,
             'option_name_snapshot' => $optionName,
             'price_delta_amount' => $priceDelta,
+            'quantity' => $quantity,
         ]);
     }
 
