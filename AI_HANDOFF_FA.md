@@ -1640,3 +1640,10 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - Static contract guard `scripts/check-v3-option-stock-management-contract.php` is part of backend workflow.
 - Caveat: current order option quantity is stored as 1 in OrderRepository; model supports multiplying by quantity but UI/order flow currently represents a single selection per option. No variant-specific modifier consumption.
 - No PHP lint, frontend typecheck/build, contract execution, migration, or integration test has been run for this batch.
+
+
+## یادداشت ادامه کار — ۳۰ نوامبر ۲۰۲۶
+- CI شاخه main خطای parse در `v3/backend/src/Infrastructure/Database/InventoryDocumentRepository.php` داخل `listLines()` را آشکار کرد؛ علت، literalهای SQL مانند `return` و `posted` داخل رشته PHP تک‌نقل‌قولی بود.
+- wrapper کوئری `listLines()` به رشته PHP دابل‌کوتیشن تغییر داده شد تا literalهای SQL بدون تداخل parse شوند. commit اصلاح نهایی: `b53f5ce76b3bc331db9dc41e678a83c1ae6c1a03`.
+- اجرای CI برای commit نهایی ایجاد شده و در زمان ثبت این یادداشت هنوز queued است؛ تا مشاهده نتیجه، lint و contract tests را موفق تلقی نکنید.
+- رزرو/مصرف/آزادسازی موجودی و فعال‌سازی Checkout هنوز نیازمند تست‌های یکپارچه دیتابیسی و race/idempotency هستند. Checkout عمومی همچنان hard-disabled باقی می‌ماند.
