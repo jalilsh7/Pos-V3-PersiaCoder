@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-use Closure;
 use PersiaCoder\PosV3\Storefront\BusinessHoursController;
 use PersiaCoder\PosV3\Storefront\BusinessHoursService;
 use PersiaCoder\PosV3\Catalog\CatalogController;
