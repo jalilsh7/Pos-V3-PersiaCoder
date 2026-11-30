@@ -1195,7 +1195,7 @@ export async function updateAccessRole(
   payload: { name: string; permissions: string[] },
   idempotencyKey: string,
 ): Promise<{ updated: boolean; code: string }> {
-  return request<{ updated: boolean; code: string }>(\`/access/roles/\${encodeURIComponent(roleCode)}\`, {
+  return request<{ updated: boolean; code: string }>(`/access/roles/${encodeURIComponent(roleCode)}`, {
     method: "PATCH",
     headers: { "Idempotency-Key": idempotencyKey },
     body: JSON.stringify(payload),
@@ -1209,7 +1209,7 @@ export async function assignAccessRole(
   idempotencyKey: string,
 ): Promise<{ assigned: boolean }> {
   const suffix = scope === "branch" ? "branch-roles" : "business-roles";
-  return request<{ assigned: boolean }>(\`/access/users/\${encodeURIComponent(userPublicId)}/\${suffix}\`, {
+  return request<{ assigned: boolean }>(`/access/users/${encodeURIComponent(userPublicId)}/${suffix}`, {
     method: "POST",
     headers: { "Idempotency-Key": idempotencyKey },
     body: JSON.stringify({ role_code: roleCode }),
@@ -1224,7 +1224,7 @@ export async function removeAccessRole(
 ): Promise<{ removed: boolean }> {
   const suffix = scope === "branch" ? "branch-roles" : "business-roles";
   return request<{ removed: boolean }>(
-    \`/access/users/\${encodeURIComponent(userPublicId)}/\${suffix}/\${encodeURIComponent(roleCode)}\`,
+    `/access/users/${encodeURIComponent(userPublicId)}/${suffix}/${encodeURIComponent(roleCode)}`,
     { method: "DELETE", headers: { "Idempotency-Key": idempotencyKey } },
   );
 }
