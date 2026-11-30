@@ -2158,3 +2158,10 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 - Database engine validation run `46509558428` با نتیجه success در هر دو job MariaDB 10.6 و MySQL 8.4 کامل شد؛ نصب baseline، بررسی metadata/constraints و اجرای guarded installer و checksum migration runner موفق شدند.
 - این دو run خطای صفحه‌بندی مشتریان را در اجرای یکپارچه DB پوشش داده و رفع‌شدن آن را تأیید می‌کنند. تست‌های UI/E2E مرورگر، تست دستی واقعی، staging/production و فعال‌سازی storefront checkout همچنان جداگانه باقی هستند.
 - Storefront checkout همچنان hard-disabled است و نباید صرفاً به‌دلیل سبز شدن CI فعال شود.
+
+
+## ممیزی مجوزهای صندوق — ۱ دسامبر ۲۰۲۶
+- Backend CI برای commit afc163c6 (run 46511435088) و commit 157df8c7 (run 46511440978) در PHP 8.2/8.3/8.4 موفق شد.
+- ممیزی RBAC ناسازگاری routeهای باز/بستن شیفت را پیدا کرد: cash.session.open و cash.session.close در migration 003 seed نشده بودند، درحالی‌که نقش‌های manager و cashier مجوز register.manage دریافت می‌کنند.
+- هر دو route به register.manage تغییر کردند و checker قراردادی scripts/check-v3-order-payments.php اکنون این تطبیق را کنترل می‌کند.
+- این CI فقط backend syntax/contract را تأیید می‌کند؛ تست API با نقش‌های واقعی، browser/E2E و staging همچنان باقی است. فاز مالی/صندوق باز است.
