@@ -303,6 +303,45 @@ $cashOut = $cashRegisters->createManualMovement(
 $assert($cashOut['body']['data']['expected_cash_amount'] === 4500,
     'Manual cash-out did not decrease the expected balance.');
 
+// Replaying the same movement key must return the original result without a second ledger row.
+$cashOutReplay = $cashRegisters->createManualMovement(
+    $actor, $scope, $reviewSessionId,
+    ['direction' => 'out', 'amount' => 1000, 'reason' => 'CI petty cash withdrawal'],
+    'ci-cash-manual-out-0001', $requestId, $ip,
+);
+$assert($cashOutReplay['replayed'] === true
+    && $cashOutReplay['body']['data']['expected_cash_amount'] === 4500,
+    'A repeated manual cash-out was not idempotently replayed.');
+
+$movementCount = $pdo->prepare(
+    'SELECT COUNT(*) FROM pos_cash_movements
+     WHERE business_id = :business_id AND branch_id = :branch_id AND session_id = :session_id
+       AND movement_type = :movement_type'
+);
+$movementCount->execute([
+    'business_id' => $businessId,
+    'branch_id' => $branchId,
+    'session_id' => (int) $pdo->query(
+        "SELECT id FROM pos_cash_sessions WHERE business_id = " . $businessId . " AND branch_id = " . $branchId .
+        " AND public_id = " . $pdo->quote($reviewSessionId)
+    )->fetchColumn(),
+    'movement_type' => 'manual_out',
+]);
+$assert((int) $movementCount->fetchColumn() === 1,
+    'An idempotent manual cash-out retry created a duplicate cash movement.');
+
+$overdraftBlocked = false;
+try {
+    $cashRegisters->createManualMovement(
+        $actor, $scope, $reviewSessionId,
+        ['direction' => 'out', 'amount' => 4501, 'reason' => 'CI overdraft attempt'],
+        'ci-cash-manual-out-overdraft', $requestId, $ip,
+    );
+} catch (HttpException $error) {
+    $overdraftBlocked = $error->status === 409 && $error->errorCode === 'cash_balance_insufficient';
+}
+$assert($overdraftBlocked, 'A manual cash-out exceeding the expected balance was not rejected.');
+
 $closeVariance = $cashRegisters->closeSession(
     $actor, $scope, $reviewSessionId,
     ['counted_cash_amount' => 4400],
