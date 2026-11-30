@@ -145,11 +145,9 @@ final readonly class CustomerRepository
                 ORDER BY c.updated_at DESC, c.id DESC
                 LIMIT :fetch_limit';
         $statement = $this->connection->prepare($sql);
-        foreach ($params as $key => $value) {
-            $statement->bindValue(':' . $key, $value, $key === 'cursor_id' || $key === 'business_id' ? PDO::PARAM_INT : PDO::PARAM_STR);
-        }
-        $statement->bindValue(':fetch_limit', $limit + 1, PDO::PARAM_INT);
-        $statement->execute();
+        $executeParams = $params;
+        $executeParams['fetch_limit'] = $limit + 1;
+        $statement->execute($executeParams);
         $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
         $hasMore = count($rows) > $limit;
         $rows = array_slice($rows, 0, $limit);
