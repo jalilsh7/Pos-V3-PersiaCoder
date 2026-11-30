@@ -387,12 +387,12 @@ try {
 
     $router->add('POST', '/api/v1/cash/registers/{registerPublicId}/sessions',
         static fn (Request $request, array $parameters): Response => $getCashRegisterController()->openSession($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('cash.session.open', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $makePermissionMiddleware('register.manage', true), $csrfMiddleware, $originMiddleware],
     );
 
     $router->add('PATCH', '/api/v1/cash/sessions/{sessionPublicId}/close',
         static fn (Request $request, array $parameters): Response => $getCashRegisterController()->closeSession($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('cash.session.close', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $makePermissionMiddleware('register.manage', true), $csrfMiddleware, $originMiddleware],
     );
 
     $router->add('POST', '/api/v1/cash/sessions/{sessionPublicId}/movements',
