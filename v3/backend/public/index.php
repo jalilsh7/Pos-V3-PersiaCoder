@@ -382,27 +382,27 @@ try {
 
     $router->add('POST', '/api/v1/cash/registers',
         static fn (Request $request): Response => $getCashRegisterController()->createRegister($request),
-        [$sessionMiddleware, $makePermissionMiddleware('finance.manage', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('finance.manage', true)],
     );
 
     $router->add('POST', '/api/v1/cash/registers/{registerPublicId}/sessions',
         static fn (Request $request, array $parameters): Response => $getCashRegisterController()->openSession($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('register.manage', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('register.manage', true)],
     );
 
     $router->add('PATCH', '/api/v1/cash/sessions/{sessionPublicId}/close',
         static fn (Request $request, array $parameters): Response => $getCashRegisterController()->closeSession($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('register.manage', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('register.manage', true)],
     );
 
     $router->add('POST', '/api/v1/cash/sessions/{sessionPublicId}/movements',
         static fn (Request $request, array $parameters): Response => $getCashRegisterController()->createManualMovement($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('finance.manage', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('finance.manage', true)],
     );
 
     $router->add('POST', '/api/v1/cash/sessions/{sessionPublicId}/review',
         static fn (Request $request, array $parameters): Response => $getCashRegisterController()->reviewSession($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('finance.manage', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('finance.manage', true)],
     );
 
     $router->add('GET', '/api/v1/dining',
@@ -412,22 +412,22 @@ try {
 
     $router->add('POST', '/api/v1/dining/areas',
         static fn (Request $request): Response => $getDiningController()->createArea($request),
-        [$sessionMiddleware, $makePermissionMiddleware('settings.manage', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('settings.manage', true)],
     );
 
     $router->add('POST', '/api/v1/dining/areas/{areaPublicId}/tables',
         static fn (Request $request, array $parameters): Response => $getDiningController()->createTable($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('settings.manage', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('settings.manage', true)],
     );
 
     $router->add('POST', '/api/v1/dining/tables/{tablePublicId}/sessions',
         static fn (Request $request, array $parameters): Response => $getDiningController()->openSession($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('orders.create', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('orders.create', true)],
     );
 
     $router->add('PATCH', '/api/v1/dining/sessions/{sessionPublicId}/close',
         static fn (Request $request, array $parameters): Response => $getDiningController()->closeSession($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('orders.update', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('orders.update', true)],
     );
 
     $smsOutboxReadController = null;
@@ -471,7 +471,7 @@ try {
 
     $router->add('PUT', '/api/v1/communications/sms/service-templates',
         static fn (Request $request): Response => $getSmsServiceTemplateController()->save($request),
-        [$sessionMiddleware, $makePermissionMiddleware('communications.manage', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('communications.manage', true)],
     );
 
     $router->add('GET', '/api/v1/orders',
@@ -496,12 +496,12 @@ try {
 
     $router->add('POST', '/api/v1/orders/{orderPublicId}/payments/cash',
         static fn (Request $request, array $parameters): Response => $getOrderPaymentController()->captureCash($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('pos.sell', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('pos.sell', true)],
     );
 
     $router->add('POST', '/api/v1/orders/{orderPublicId}/payments/{paymentPublicId}/refunds/cash',
         static fn (Request $request, array $parameters): Response => $getOrderPaymentController()->refundCash($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('finance.manage', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('finance.manage', true)],
     );
 
     $router->add('GET', '/api/v1/pos/customers',
@@ -521,17 +521,17 @@ try {
 
     $router->add('POST', '/api/v1/customers',
         static fn (Request $request): Response => $getCustomerController()->create($request),
-        [$sessionMiddleware, $makePermissionMiddleware('customers.manage'), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('customers.manage')],
     );
 
     $router->add('PATCH', '/api/v1/customers/{customerPublicId}',
         static fn (Request $request, array $parameters): Response => $getCustomerController()->update($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('customers.manage'), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('customers.manage')],
     );
 
     $router->add('POST', '/api/v1/customers/{customerPublicId}/marketing-sms-consent',
         static fn (Request $request, array $parameters): Response => $getCustomerController()->recordMarketingSmsConsent($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('customers.consent.manage'), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('customers.consent.manage')],
     );
 
     $router->add('GET', '/api/v1/orders/{orderPublicId}',
@@ -541,22 +541,22 @@ try {
 
     $router->add('POST', '/api/v1/orders',
         static fn (Request $request): Response => $getOrderController()->create($request),
-        [$sessionMiddleware, $makePermissionMiddleware('orders.create', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('orders.create', true)],
     );
 
     $router->add('PATCH', '/api/v1/orders/{orderPublicId}/status',
         static fn (Request $request, array $parameters): Response => $getOrderController()->transition($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('orders.update', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('orders.update', true)],
     );
 
     $router->add('POST', '/api/v1/orders/{orderPublicId}/dispatch', 
         static fn (Request $request, array $parameters): Response => $getOrderController()->dispatchDelivery($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('orders.update', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('orders.update', true)],
     );
 
     $router->add('PATCH', '/api/v1/orders/{orderPublicId}/kitchen-status',
         static fn (Request $request, array $parameters): Response => $getOrderController()->transitionKitchen($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('kitchen.update', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('kitchen.update', true)],
     );
 
     $publicStorefrontController = null;
@@ -616,12 +616,12 @@ try {
 
     $router->add('PUT', '/api/v1/storefront/settings',
         static fn (Request $request): Response => $getStorefrontSettingsController()->save($request),
-        [$sessionMiddleware, $makePermissionMiddleware('storefront.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('storefront.manage', false)],
     );
 
     $router->add('POST', '/api/v1/storefront/settings/verify-domain',
         static fn (Request $request): Response => $getStorefrontSettingsController()->verify($request),
-        [$sessionMiddleware, $makePermissionMiddleware('storefront.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('storefront.manage', false)],
     );
 
     $router->add('GET', '/api/v1/business-hours',
@@ -631,17 +631,17 @@ try {
 
     $router->add('PUT', '/api/v1/business-hours/weekly',
         static fn (Request $request): Response => $getBusinessHoursController()->saveWeekly($request),
-        [$sessionMiddleware, $makePermissionMiddleware('settings.manage', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('settings.manage', true)],
     );
 
     $router->add('PUT', '/api/v1/business-hours/exceptions',
         static fn (Request $request): Response => $getBusinessHoursController()->saveException($request),
-        [$sessionMiddleware, $makePermissionMiddleware('settings.manage', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('settings.manage', true)],
     );
 
     $router->add('PUT', '/api/v1/business-hours/override',
         static fn (Request $request): Response => $getBusinessHoursController()->setOverride($request),
-        [$sessionMiddleware, $makePermissionMiddleware('settings.manage', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('settings.manage', true)],
     );
 
     $router->add('GET', '/api/v1/catalog/categories',
@@ -651,7 +651,7 @@ try {
 
     $router->add('POST', '/api/v1/catalog/categories',
         static fn (Request $request): Response => $getCatalogController()->createCategory($request),
-        [$sessionMiddleware, $makePermissionMiddleware('catalog.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('catalog.manage', false)],
     );
 
     $router->add('GET', '/api/v1/catalog/products',
@@ -661,7 +661,7 @@ try {
 
     $router->add('POST', '/api/v1/catalog/products',
         static fn (Request $request): Response => $getCatalogController()->createProduct($request),
-        [$sessionMiddleware, $makePermissionMiddleware('catalog.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('catalog.manage', false)],
     );
 
 
@@ -677,17 +677,17 @@ try {
 
     $router->add('POST', '/api/v1/catalog/products/{productPublicId}/recipe-versions',
         static fn (Request $request, array $parameters): Response => $getRecipeController()->createDraftVersion($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('catalog.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('catalog.manage', false)],
     );
 
     $router->add('PATCH', '/api/v1/catalog/recipe-versions/{versionPublicId}',
         static fn (Request $request, array $parameters): Response => $getRecipeController()->updateDraftVersion($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('catalog.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('catalog.manage', false)],
     );
 
     $router->add('POST', '/api/v1/catalog/recipe-versions/{versionPublicId}/activate',
         static fn (Request $request, array $parameters): Response => $getRecipeController()->activateVersion($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('catalog.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('catalog.manage', false)],
     );
     $router->add('GET', '/api/v1/catalog/products/{productPublicId}/management-details',
         static fn (Request $request, array $parameters): Response => $getCatalogController()->productManagementDetails($request, $parameters),
@@ -696,42 +696,42 @@ try {
 
     $router->add('POST', '/api/v1/catalog/products/{productPublicId}/variants',
         static fn (Request $request, array $parameters): Response => $getCatalogController()->createVariant($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('catalog.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('catalog.manage', false)],
     );
     $router->add('POST', '/api/v1/catalog/option-groups',
         static fn (Request $request): Response => $getCatalogController()->createOptionGroup($request),
-        [$sessionMiddleware, $makePermissionMiddleware('catalog.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('catalog.manage', false)],
     );
     $router->add('POST', '/api/v1/catalog/products/{productPublicId}/option-groups',
         static fn (Request $request, array $parameters): Response => $getCatalogController()->attachOptionGroup($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('catalog.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('catalog.manage', false)],
     );
 
 
     $router->add('PATCH', '/api/v1/catalog/categories/{categoryPublicId}',
         static fn (Request $request, array $parameters): Response => $getCatalogController()->updateCategory($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('catalog.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('catalog.manage', false)],
     );
 
     $router->add('PATCH', '/api/v1/catalog/products/{productPublicId}',
         static fn (Request $request, array $parameters): Response => $getCatalogController()->updateProduct($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('catalog.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('catalog.manage', false)],
     );
 
     $router->add('DELETE', '/api/v1/catalog/products/{productPublicId}',
         static fn (Request $request, array $parameters): Response => $getCatalogController()->archiveProduct($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('catalog.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('catalog.manage', false)],
     );
 
 
     $router->add('PATCH', '/api/v1/catalog/variants/{variantPublicId}',
         static fn (Request $request, array $parameters): Response => $getCatalogController()->updateVariant($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('catalog.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('catalog.manage', false)],
     );
 
     $router->add('PATCH', '/api/v1/catalog/option-groups/{groupPublicId}',
         static fn (Request $request, array $parameters): Response => $getCatalogController()->updateOptionGroup($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('catalog.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('catalog.manage', false)],
     );
 
     $router->add('GET', '/api/v1/catalog/options/{optionPublicId}/stock-requirements',
@@ -740,18 +740,18 @@ try {
     );
     $router->add('PUT', '/api/v1/catalog/options/{optionPublicId}/stock-requirements',
         static fn (Request $request, array $parameters): Response => $getOptionStockRequirementController()->replace($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('catalog.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('catalog.manage', false)],
     );
 
     $router->add('PATCH', '/api/v1/catalog/options/{optionPublicId}',
         static fn (Request $request, array $parameters): Response => $getCatalogController()->updateOption($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('catalog.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('catalog.manage', false)],
     );
 
 
     $router->add('POST', '/api/v1/media',
         static fn (Request $request): Response => $getMediaController()->upload($request),
-        [$sessionMiddleware, $makePermissionMiddleware('catalog.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('catalog.manage', false)],
     );
 
     $router->add('GET', '/api/v1/media/{mediaPublicId}',
@@ -761,23 +761,23 @@ try {
 
     $router->add('PUT', '/api/v1/catalog/products/{productPublicId}/image',
         static fn (Request $request, array $parameters): Response => $getMediaController()->attachProductImage($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('catalog.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('catalog.manage', false)],
     );
 
     $router->add('PUT', '/api/v1/catalog/categories/{categoryPublicId}/image',
         static fn (Request $request, array $parameters): Response => $getMediaController()->attachCategoryImage($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('catalog.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('catalog.manage', false)],
     );
 
 
     $router->add('DELETE', '/api/v1/catalog/products/{productPublicId}/image',
         static fn (Request $request, array $parameters): Response => $getMediaController()->detachProductImage($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('catalog.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('catalog.manage', false)],
     );
 
     $router->add('DELETE', '/api/v1/catalog/categories/{categoryPublicId}/image',
         static fn (Request $request, array $parameters): Response => $getMediaController()->detachCategoryImage($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('catalog.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('catalog.manage', false)],
     );
 
 
@@ -790,17 +790,17 @@ try {
 
     $router->add('POST', '/api/v1/inventory/documents/{documentPublicId}/lines',
         static fn (Request $request, array $parameters): Response => $getInventoryController()->createDocumentLine($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('inventory.manage', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('inventory.manage', true)],
     );
 
     $router->add('PATCH', '/api/v1/inventory/documents/{documentPublicId}/lines/{linePublicId}',
         static fn (Request $request, array $parameters): Response => $getInventoryController()->updateDocumentLine($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('inventory.manage', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('inventory.manage', true)],
     );
 
     $router->add('DELETE', '/api/v1/inventory/documents/{documentPublicId}/lines/{linePublicId}',
         static fn (Request $request, array $parameters): Response => $getInventoryController()->deleteDocumentLine($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('inventory.manage', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('inventory.manage', true)],
     );
 
     $router->add('GET', '/api/v1/inventory/documents/{documentPublicId}',
@@ -815,12 +815,12 @@ try {
 
     $router->add('POST', '/api/v1/inventory/documents/{documentPublicId}/post',
         static fn (Request $request, array $parameters): Response => $getInventoryController()->postDocument($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('inventory.manage', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('inventory.manage', true)],
     );
 
     $router->add('POST', '/api/v1/inventory/documents',
         static fn (Request $request): Response => $getInventoryController()->createDocument($request),
-        [$sessionMiddleware, $makePermissionMiddleware('inventory.manage', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('inventory.manage', true)],
     );
 
     $router->add('GET', '/api/v1/inventory/suppliers',
@@ -830,12 +830,12 @@ try {
 
     $router->add('POST', '/api/v1/inventory/suppliers',
         static fn (Request $request): Response => $getInventoryController()->createSupplier($request),
-        [$sessionMiddleware, $makePermissionMiddleware('inventory.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('inventory.manage', false)],
     );
 
     $router->add('PATCH', '/api/v1/inventory/suppliers/{supplierPublicId}',
         static fn (Request $request, array $parameters): Response => $getInventoryController()->updateSupplier($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('inventory.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('inventory.manage', false)],
     );
 
     $router->add('GET', '/api/v1/inventory/units',
@@ -850,12 +850,12 @@ try {
 
     $router->add('POST', '/api/v1/inventory/items',
         static fn (Request $request): Response => $getInventoryController()->createStockItem($request),
-        [$sessionMiddleware, $makePermissionMiddleware('inventory.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('inventory.manage', false)],
     );
 
     $router->add('PATCH', '/api/v1/inventory/items/{stockItemPublicId}',
         static fn (Request $request, array $parameters): Response => $getInventoryController()->updateStockItem($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('inventory.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('inventory.manage', false)],
     );
 
     $router->add('GET', '/api/v1/inventory/locations',
@@ -875,12 +875,12 @@ try {
 
     $router->add('POST', '/api/v1/inventory/locations',
         static fn (Request $request): Response => $getInventoryController()->createLocation($request),
-        [$sessionMiddleware, $makePermissionMiddleware('inventory.manage', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('inventory.manage', true)],
     );
 
     $router->add('PATCH', '/api/v1/inventory/locations/{locationPublicId}',
         static fn (Request $request, array $parameters): Response => $getInventoryController()->updateLocation($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('inventory.manage', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('inventory.manage', true)],
     );
 
     $router->add('GET', '/api/v1/communications/sms/marketing/campaigns',
@@ -895,12 +895,12 @@ try {
 
     $router->add('POST', '/api/v1/communications/sms/marketing/campaigns',
         static fn (Request $request): Response => $getSmsMarketingCampaignController()->create($request),
-        [$sessionMiddleware, $makePermissionMiddleware('communications.sms.marketing.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('communications.sms.marketing.manage', false)],
     );
 
     $router->add('POST', '/api/v1/communications/sms/marketing/campaigns/{campaignPublicId}/prepare-audience',
         static fn (Request $request, array $parameters): Response => $getSmsMarketingCampaignController()->prepareAudience($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('communications.sms.marketing.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('communications.sms.marketing.manage', false)],
     );
 
     $router->add('GET', '/api/v1/audit-logs',
@@ -920,7 +920,7 @@ try {
 
     $router->add('POST', '/api/v1/access/branches',
         static fn (Request $request): Response => $getBranchController()->create($request),
-        [$sessionMiddleware, $makePermissionMiddleware('branches.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('branches.manage', false)],
     );
 
     $router->add('GET', '/api/v1/access/users',
@@ -935,12 +935,12 @@ try {
 
     $router->add('POST', '/api/v1/access/users',
         static fn (Request $request): Response => $getUserController()->createBusinessUser($request),
-        [$sessionMiddleware, $makePermissionMiddleware('users.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('users.manage', false)],
     );
 
     $router->add('POST', '/api/v1/access/branches/users',
         static fn (Request $request): Response => $getUserController()->createBranchUser($request),
-        [$sessionMiddleware, $makePermissionMiddleware('users.manage', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('users.manage', true)],
     );
 
     $router->add('GET', '/api/v1/access/permissions',
@@ -950,12 +950,12 @@ try {
 
     $router->add('POST', '/api/v1/access/roles',
         static fn (Request $request): Response => $getRoleController()->create($request),
-        [$sessionMiddleware, $makePermissionMiddleware('roles.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('roles.manage', false)],
     );
 
     $router->add('PATCH', '/api/v1/access/roles/{roleCode}',
         static fn (Request $request, array $parameters): Response => $getRoleController()->update($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('roles.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('roles.manage', false)],
     );
 
     $router->add('GET', '/api/v1/access/roles',
@@ -965,22 +965,22 @@ try {
 
     $router->add('POST', '/api/v1/access/users/{userPublicId}/business-roles',
         static fn (Request $request, array $parameters): Response => $getRoleController()->assignBusiness($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('roles.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('roles.manage', false)],
     );
 
     $router->add('DELETE', '/api/v1/access/users/{userPublicId}/business-roles/{roleCode}',
         static fn (Request $request, array $parameters): Response => $getRoleController()->removeBusiness($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('roles.manage', false), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('roles.manage', false)],
     );
 
     $router->add('POST', '/api/v1/access/users/{userPublicId}/branch-roles',
         static fn (Request $request, array $parameters): Response => $getRoleController()->assignBranch($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('roles.manage', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('roles.manage', true)],
     );
 
     $router->add('DELETE', '/api/v1/access/users/{userPublicId}/branch-roles/{roleCode}',
         static fn (Request $request, array $parameters): Response => $getRoleController()->removeBranch($request, $parameters),
-        [$sessionMiddleware, $makePermissionMiddleware('roles.manage', true), $csrfMiddleware, $originMiddleware],
+        [$sessionMiddleware, $csrfMiddleware, $originMiddleware, $makePermissionMiddleware('roles.manage', true)],
     );
 
     $router->add('POST', '/api/v1/auth/logout',
