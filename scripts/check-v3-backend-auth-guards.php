@@ -65,8 +65,10 @@ $assert(str_contains($middlewareResponse->body, '"ordered":true'), 'Route middle
 // Contract-check every mutating API route for the complete browser security chain.
 $routesSource = file_get_contents($root . '/v3/backend/public/index.php');
 if (!is_string($routesSource)) throw new RuntimeException('Unable to read API route definitions.');
-preg_match_all(
-    "/\\$router->add\\(\\s*'([A-Z]+)'\\s*,\\s*'([^']+)'[\\s\\S]*?\\n\\s*\\[([^\\]]*)\\],?\\s*\\n\\s*\\);/",
+$routePattern = <<<'REGEX'
+~\\$router->add\\(\\s*'([A-Z]+)'\\s*,\\s*'([^']+)'[\\s\\S]*?\\n\\s*\\[([^\\]]*)\\],?\\s*\\n\\s*\\);~
+REGEX;
+preg_match_all($routePattern, $routesSource, $routeMatches, PREG_SET_ORDER);/",
     $routesSource,
     $routeMatches,
     PREG_SET_ORDER,
