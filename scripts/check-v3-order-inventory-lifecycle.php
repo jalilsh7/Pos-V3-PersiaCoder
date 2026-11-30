@@ -27,6 +27,7 @@ $assert(str_contains($lifecycle, 'variant_scope_id=:variant_scope'), 'Variant re
 $assert(str_contains($lifecycle, 'return ($variantId === null ? null : $find($variantId)) ?? $find(null)'), 'Product-level recipe fallback is missing.');
 $assert(str_contains($lifecycle, 'SET quantity_reserved = quantity_reserved +'), 'Reservation balance increment is missing.');
 $assert(str_contains($lifecycle, 'quantity_on_hand - quantity_reserved >='), 'Reservation must enforce available stock.');
+$assert(str_contains($lifecycle, 'CAST(oio.quantity AS DECIMAL(12,3))') && str_contains($lifecycle, 'CAST(oi.quantity AS DECIMAL(12,3))') && str_contains($lifecycle, 'osr.quantity AS DECIMAL(18,6)'), 'Add-on stock requirements must multiply per-option quantity, ordered item quantity, and configured stock usage.');
 $assert(str_contains($lifecycle, 'SET quantity_on_hand=quantity_on_hand-'), 'Consumption must decrement on-hand stock.');
 $assert(str_contains($lifecycle, 'SET quantity_reserved=quantity_reserved-'), 'Consumption/release must decrement reserved stock.');
 $assert(str_contains($lifecycle, "'consumption_out'"), 'Consumption ledger movement is missing.');
