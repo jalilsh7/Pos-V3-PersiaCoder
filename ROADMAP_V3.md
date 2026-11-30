@@ -2135,3 +2135,9 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 - این نتیجه فقط همان backend syntax/contract و SMS tests فهرست‌شده را تأیید می‌کند؛ frontend build/typecheck، اجرای migration روی MySQL/MariaDB، تست واقعی DB/concurrency، E2E مرورگر، staging و پذیرش عملیاتی از این run اثبات نمی‌شوند.
 - Checkout عمومی همچنان hard-disabled است و تا تکمیل و پذیرش inventory، payment verification/reconciliation، availability و safety فعال نخواهد شد.
 - محدودیت باقی‌مانده: در مدل فعلی انتخاب گزینه سفارش، quantity به‌صورت مستقل برای هر گزینه ثبت نمی‌شود؛ مصرف چندتایی/variant-specific افزودنی‌ها باید پیش از پذیرش نهایی تکمیل شود.
+
+
+## اصلاح ممیزی فرانت‌اند — ۳۰ نوامبر ۲۰۲۶
+- در ممیزی صفحه آشپزخانه، regex تشخیص timezone offset در `KitchenBoard.tsx` بیش از حد escape شده بود (`\\d` به‌جای digit matcher واقعی)؛ در نتیجه timestamp دارای offset مانند `+03:30` ممکن بود اشتباه به‌عنوان زمان بدون offset parse شود.
+- regex با الگوی صحیح `\d` اصلاح شد. commit: `fccd242283f10b2448405641943351adc54ed0af`.
+- این اصلاح هنوز با frontend typecheck/build یا تست مرورگر تأیید نشده است؛ workflow فرانت‌اند دستی است و نتیجه اجرا در دسترس این بسته نیست.
