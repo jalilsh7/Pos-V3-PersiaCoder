@@ -4,7 +4,6 @@ import { Button, Notice, StatusBadge, Surface } from "../../shared/ui";
 import {
   ApiError, getBusinessHours, saveBusinessHoursWeekly, saveBusinessHoursException,
   setBusinessHoursOverride, type BusinessHoursSchedule, type BusinessHoursState,
-  type BusinessHoursWindow,
 } from "../../shared/api/client";
 import "./settings.css";
 
