@@ -123,6 +123,64 @@ $insert->execute([
 $orderId = (int) $pdo->lastInsertId();
 
 $scope = new BusinessScope($businessId, $businessPublicId, $branchId, $branchPublicId);
+$permissionService = new PermissionService(new PermissionRepository($pdo));
+
+// Exercise the actual RBAC repository/service with seeded roles, not hard-coded route assumptions.
+$insertRoleUser = $pdo->prepare(
+    'INSERT INTO app_users (public_id, username, password_hash, display_name, is_active, must_change_password)
+     VALUES (:public_id, :username, :password_hash, :display_name, 1, 0)'
+);
+$assignBusinessRole = $pdo->prepare(
+    'INSERT INTO app_user_business_roles (user_id, business_id, role_id)
+     VALUES (:user_id, :business_id, :role_id)'
+);
+$roleIdStatement = $pdo->prepare('SELECT id FROM app_roles WHERE code = :code AND is_active = 1');
+$createRoleActor = static function (string $roleCode, string $label) use (
+    $pdo, $uuid, $prefix, $insertRoleUser, $assignBusinessRole, $roleIdStatement
+): AuthenticatedPrincipal {
+    $publicId = $uuid();
+    $username = $prefix . '-' . $roleCode;
+    $insertRoleUser->execute([
+        'public_id' => $publicId,
+        'username' => $username,
+        'password_hash' => password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT),
+        'display_name' => $label,
+    ]);
+    $roleUserId = (int) $pdo->lastInsertId();
+    $roleIdStatement->execute(['code' => $roleCode]);
+    $roleId = $roleIdStatement->fetchColumn();
+    if ($roleId === false) throw new RuntimeException("The {$roleCode} role is missing after migrations.");
+    $assignBusinessRole->execute([
+        'user_id' => $roleUserId,
+        'business_id' => (int) $pdo->query("SELECT id FROM pos_businesses WHERE code = " . $pdo->quote($prefix))->fetchColumn(),
+        'role_id' => (int) $roleId,
+    ]);
+    return new AuthenticatedPrincipal(
+        1, $roleUserId, $publicId, $username, $label, false,
+        hash('sha256', str_repeat('r', 43)), new DateTimeImmutable('+1 hour'),
+    );
+};
+$cashierActor = $createRoleActor('cashier', 'CI Cashier');
+$waiterActor = $createRoleActor('waiter', 'CI Waiter');
+$unassignedActor = new AuthenticatedPrincipal(
+    1, 999999999, $uuid(), 'ci-no-role', 'CI No Role', false,
+    hash('sha256', str_repeat('n', 43)), new DateTimeImmutable('+1 hour'),
+);
+$assert($permissionService->allows($actor, 'register.manage', $scope),
+    'Manager role must be allowed to open and close cash sessions.');
+$assert($permissionService->allows($cashierActor, 'register.manage', $scope),
+    'Cashier role must be allowed to open and close cash sessions.');
+$assert(!$permissionService->allows($cashierActor, 'finance.manage', $scope),
+    'Cashier role must not receive finance management permission.');
+$assert(!$permissionService->allows($waiterActor, 'register.manage', $scope),
+    'Waiter role must not be allowed to open or close cash sessions.');
+$assert(!$permissionService->allows($waiterActor, 'finance.manage', $scope),
+    'Waiter role must not receive finance management permission.');
+$assert(!$permissionService->allows($unassignedActor, 'register.manage', $scope),
+    'A user without a role must not be allowed to open or close cash sessions.');
+$assert(!$permissionService->allows($unassignedActor, 'finance.manage', $scope),
+    'A user without a role must not receive finance management permission.');
+
 $actor = new AuthenticatedPrincipal(
     1, $userId, $userPublicId, $prefix, 'CI Payment Manager', false,
     hash('sha256', str_repeat('p', 43)), new DateTimeImmutable('+1 hour'),
