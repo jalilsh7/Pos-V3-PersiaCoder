@@ -1688,3 +1688,11 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - scripts/check-v3-order-payments.php اکنون guard قراردادی دارد که routeها را با مجوز seedشده تطبیق می‌دهد.
 - commits: afc163c6a580abcee4f76d91f314229bd15d7d60 و 157df8c7a1a1abeb83349160b8019b884a9b9ee5. تست API با نقش‌های واقعی، browser/E2E و staging همچنان اجرا نشده‌اند.
 - گام بعد: سناریوهای route-level با نقش‌های مجاز/غیرمجاز را به تست integration اضافه کنید؛ فاز را نبندید.
+
+
+## Security middleware progress — 2026-12-01
+- Real `PermissionMiddleware` integration tests now cover authorized cashier pass-through, denied finance permission, missing principal rejection, and propagation of resolved business scope to the handler.
+- A route contract check audits mutating routes for session + CSRF + Same-Origin middleware. Login is the only explicit unauthenticated mutation exception and still requires Same-Origin.
+- Backend CI passed on `996b4e8e` for PHP 8.2/8.3/8.4: https://github.com/jalilsh7/Pos-V3-PersiaCoder/actions/runs/46513210812
+- Database CI on `6e389335` passed MySQL 8.4 and MariaDB 10.6; Backend CI on the same commit also passed.
+- Do not describe this as full HTTP pipeline/E2E coverage yet. Next: test actual session middleware + permission/scope + CSRF + origin chain via Router dispatch.
