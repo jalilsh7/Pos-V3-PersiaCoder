@@ -4,8 +4,11 @@ declare(strict_types=1);
 use PersiaCoder\PosV3\Auth\AuthenticatedPrincipal;
 use PersiaCoder\PosV3\Auth\BusinessScope;
 use PersiaCoder\PosV3\Auth\PermissionService;
+use PersiaCoder\PosV3\Auth\BusinessScopeResolver;
 use PersiaCoder\PosV3\Finance\OrderPaymentService;
 use PersiaCoder\PosV3\Http\HttpException;
+use PersiaCoder\PosV3\Http\Request;
+use PersiaCoder\PosV3\Security\PermissionMiddleware;
 use PersiaCoder\PosV3\Infrastructure\Database\PermissionRepository;
 
 $root = dirname(__DIR__);
@@ -123,6 +126,24 @@ $insert->execute([
 $orderId = (int) $pdo->lastInsertId();
 
 $scope = new BusinessScope($businessId, $businessPublicId, $branchId, $branchPublicId);
+
+// A branch UUID from one tenant must never resolve under another business UUID.
+$otherBusinessPublicId = $uuid();
+$pdo->prepare('INSERT INTO pos_businesses (public_id, code, name) VALUES (:public_id, :code, :name)')
+    ->execute(['public_id' => $otherBusinessPublicId, 'code' => $prefix . '-other', 'name' => 'CI Other Business']);
+$otherBusinessId = (int) $pdo->lastInsertId();
+$scopeResolver = new BusinessScopeResolver(new PermissionRepository($pdo));
+$crossBusinessBranchRejected = false;
+try {
+    $scopeResolver->resolve(new Request('GET', '/test', [
+        'x-business-id' => $otherBusinessPublicId,
+        'x-branch-id' => $branchPublicId,
+    ], '', $uuid()), true);
+} catch (HttpException $error) {
+    $crossBusinessBranchRejected = $error->status === 404 && $error->errorCode === 'branch_not_found';
+}
+$assert($crossBusinessBranchRejected,
+    'A branch belonging to another business must not resolve in the selected business.');
 $permissionService = new PermissionService(new PermissionRepository($pdo));
 
 // Exercise the actual RBAC repository/service with seeded roles, not hard-coded route assumptions.
