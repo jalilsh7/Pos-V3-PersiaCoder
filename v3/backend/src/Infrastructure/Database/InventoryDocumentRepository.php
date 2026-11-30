@@ -308,7 +308,7 @@ final readonly class InventoryDocumentRepository
               AND return_doc.branch_id = return_line.branch_id
              WHERE return_line.business_id = :business_id AND return_line.branch_id = :branch_id
                AND return_line.source_document_line_id = :source_line_id
-               AND return_doc.document_type = \'return\' AND return_doc.status = 'posted'"
+               AND return_doc.document_type = 'return' AND return_doc.status = 'posted'"
         );
         $s->execute([
             'business_id' => $businessId, 'branch_id' => $branchId, 'source_line_id' => $sourceLineId,
