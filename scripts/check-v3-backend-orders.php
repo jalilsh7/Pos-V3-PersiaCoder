@@ -51,8 +51,9 @@ $assert(str_contains($service, "invalid_order_option_quantity")
     && str_contains($service, 'is_int($optionQuantity)')
     && str_contains($service, '$optionQuantity < 1 || $optionQuantity > 100'),
     'Backend must strictly validate each add-on quantity as an integer from 1 to 100.');
-$assert(str_contains($service, "'quantity' => (int) \$optionSelection['quantity']")
-    && str_contains($service, "'options' => $normalizedOptions"),
+$assert(str_contains($service, "'quantity' => $optionQuantity")
+    && str_contains($service, "\$option['quantity'] = (int) \$optionSelection['quantity']")
+    && str_contains($service, "(int) \$selectedOption['quantity']"),
     'Backend order pricing and resolved option snapshots must preserve selected add-on quantity.');
 $assert(str_contains($repository, 'price_delta_amount, quantity')
     && str_contains($repository, "'quantity' => $quantity"),
