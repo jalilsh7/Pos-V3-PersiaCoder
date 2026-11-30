@@ -243,6 +243,53 @@ $actor = new AuthenticatedPrincipal(
     hash('sha256', str_repeat('p', 43)), new DateTimeImmutable('+1 hour'),
 );
 
+// Exercise the actual permission middleware, not only PermissionService in isolation.
+$permissionMiddleware = new PermissionMiddleware(
+    $permissionService,
+    $scopeResolver,
+    'register.manage',
+    true,
+);
+$middlewareRequest = new Request('POST', '/test', [
+    'x-business-id' => $businessPublicId,
+    'x-branch-id' => $branchPublicId,
+], '', $uuid(), ['principal' => $cashierActor]);
+$middlewareReachedHandler = false;
+$middlewareResponse = $permissionMiddleware(
+    $middlewareRequest,
+    [],
+    static function (Request $request) use (&$middlewareReachedHandler, $businessId, $branchId): \PersiaCoder\PosV3\Http\Response {
+        $middlewareReachedHandler = true;
+        $resolved = $request->attribute('business_scope');
+        if (!$resolved instanceof BusinessScope || $resolved->businessId !== $businessId || $resolved->branchId !== $branchId) {
+            throw new RuntimeException('Permission middleware did not attach the resolved business scope.');
+        }
+        return \PersiaCoder\PosV3\Http\Response::success(['middleware' => 'passed']);
+    },
+);
+$assert($middlewareReachedHandler && $middlewareResponse->status === 200,
+    'Authorized cashier must pass through the real permission middleware.');
+$deniedMiddleware = false;
+try {
+    (new PermissionMiddleware($permissionService, $scopeResolver, 'finance.manage', true))(
+        $middlewareRequest, [], static fn (Request $request): \PersiaCoder\PosV3\Http\Response => \PersiaCoder\PosV3\Http\Response::success(),
+    );
+} catch (HttpException $error) {
+    $deniedMiddleware = $error->status === 403 && $error->errorCode === 'permission_denied';
+}
+$assert($deniedMiddleware, 'The real permission middleware must reject a cashier without finance.manage.');
+$unauthenticatedMiddleware = false;
+try {
+    (new PermissionMiddleware($permissionService, $scopeResolver, 'register.manage', true))(
+        new Request('POST', '/test', [], '', $uuid()),
+        [],
+        static fn (Request $request): \PersiaCoder\PosV3\Http\Response => \PersiaCoder\PosV3\Http\Response::success(),
+    );
+} catch (HttpException $error) {
+    $unauthenticatedMiddleware = $error->status === 401 && $error->errorCode === 'authentication_required';
+}
+$assert($unauthenticatedMiddleware, 'The real permission middleware must reject requests without a principal.');
+
 $assert($permissionService->allows($actor, 'register.manage', $scope),
     'Manager role must be allowed to open and close cash sessions.');
 $assert($permissionService->allows($branchCashierActor, 'register.manage', $scope),
