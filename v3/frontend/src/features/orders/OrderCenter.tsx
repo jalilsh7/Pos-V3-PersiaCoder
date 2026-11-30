@@ -729,7 +729,7 @@ export function OrderCenter({ timeZone }: { timeZone: string }) {
                   <div className="orders-print-item" key={`${selectedOrder.id}-print-${index}`}>
                     <div><strong>{item.name}{item.variant_name ? ` · ${item.variant_name}` : ""}</strong><small>{item.quantity} × {money(item.unit_price_amount)} تومان</small></div>
                     <b>{money(item.line_total_amount)} تومان</b>
-                    {item.options.length ? <small className="orders-print-options">{item.options.map((option) => `${option.group_name}: ${option.name}`).join("، ")}</small> : null}
+                    {item.options.length ? <small className="orders-print-options">{item.options.map((option) => `${option.group_name}: ${option.name}${Number(option.quantity) > 1 ? ` × ${money(Number(option.quantity))}` : ""}`).join("، ")}</small> : null}
                   </div>
                 ))}
                 <div className="orders-print-divider" />
