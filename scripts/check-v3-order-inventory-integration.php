@@ -229,4 +229,57 @@ try {
 }
 $assert($crossBranchRejected, 'The stock ledger accepted a source order from another branch; composite scope FK is not enforced.');
 
-fwrite(STDOUT,"V3 order inventory reserve/consume/release/missing-reservation/shortage/cross-branch-scope integration checks passed.\n");
+
+/* Add-on stock is reserved and consumed using persisted option quantity × ordered item quantity. */
+$addonPublicId = $uuid();
+$s = $pdo->prepare("INSERT INTO pos_stock_items (business_id,public_id,code,name,base_unit_id,is_active,negative_stock_policy)
+ VALUES (:business,:public,:code,'CI Add-on Stock',:unit,1,'block')");
+$s->execute(['business'=>$businessId,'public'=>$addonPublicId,'code'=>$prefix.'-addon','unit'=>$unitId]);
+$addonStockId = (int)$pdo->lastInsertId();
+$balance->execute(['item'=>$addonStockId,'business'=>$businessId,'branch'=>$branchId,'location'=>$locationIds['storage'],'on_hand'=>'10.000000','cost'=>'1000.00000000']);
+
+$groupPublicId = $uuid();
+$s = $pdo->prepare("INSERT INTO pos_option_groups (business_id,public_id,name,selection_type,min_select,max_select,is_required_default,is_active)
+ VALUES (:business,:public,'CI Add-on Group','multiple',0,10,0,1)");
+$s->execute(['business'=>$businessId,'public'=>$groupPublicId]);
+$optionGroupId = (int)$pdo->lastInsertId();
+$optionPublicId = $uuid();
+$s = $pdo->prepare("INSERT INTO pos_options (business_id,public_id,group_id,name,price_delta_amount,is_active)
+ VALUES (:business,:public,:group,'CI Extra Add-on',0,1)");
+$s->execute(['business'=>$businessId,'public'=>$optionPublicId,'group'=>$optionGroupId]);
+$optionId = (int)$pdo->lastInsertId();
+$s = $pdo->prepare("INSERT INTO pos_option_stock_requirements (business_id,option_id,stock_item_id,quantity,waste_percent,is_active)
+ VALUES (:business,:option,:stock,0.100000,0,1)");
+$s->execute(['business'=>$businessId,'option'=>$optionId,'stock'=>$addonStockId]);
+
+$addonOrderPublicId = $uuid();
+$s = $pdo->prepare("INSERT INTO pos_orders (business_id,branch_id,public_id,order_number,source_channel,order_status,payment_status,total_amount)
+ VALUES (:business,:branch,:public,:number,'pos','draft','unpaid',10000)");
+$s->execute(['business'=>$businessId,'branch'=>$branchId,'public'=>$addonOrderPublicId,'number'=>random_int(100000,900000)]);
+$addonOrderId = (int)$pdo->lastInsertId();
+$s = $pdo->prepare("INSERT INTO pos_order_items (business_id,branch_id,order_id,product_id,variant_id,product_name_snapshot,quantity,unit_price_amount,line_total_amount)
+ VALUES (:business,:branch,:order,:product,NULL,'CI Add-on Product',2.000,10000,20000)");
+$s->execute(['business'=>$businessId,'branch'=>$branchId,'order'=>$addonOrderId,'product'=>$productId]);
+$addonOrderItemId = (int)$pdo->lastInsertId();
+$s = $pdo->prepare("INSERT INTO pos_order_item_options
+ (business_id,branch_id,order_item_id,option_group_id,option_id,group_name_snapshot,option_name_snapshot,price_delta_amount,quantity)
+ VALUES (:business,:branch,:item,:group,:option,'CI Add-on Group','CI Extra Add-on',0,3.000)");
+$s->execute(['business'=>$businessId,'branch'=>$branchId,'item'=>$addonOrderItemId,'group'=>$optionGroupId,'option'=>$optionId]);
+
+$pdo->beginTransaction();
+$service->apply($scope,$addonOrderId,'accepted','ci-addon-reserve-'.$prefix);
+$pdo->commit();
+$addonBalance = $pdo->prepare('SELECT CAST(quantity_on_hand AS CHAR),CAST(quantity_reserved AS CHAR) FROM pos_stock_balances
+ WHERE stock_item_id=:item AND location_id=:location');
+$addonBalance->execute(['item'=>$addonStockId,'location'=>$locationIds['storage']]);
+[$addonOnHand,$addonReserved] = $addonBalance->fetch(PDO::FETCH_NUM);
+$assert($addonOnHand==='10.000000' && $addonReserved==='0.600000','Add-on reservation must equal 0.1 × 3 selected options × 2 ordered products.');
+
+$pdo->beginTransaction();
+$service->apply($scope,$addonOrderId,'completed','ci-addon-consume-'.$prefix);
+$pdo->commit();
+$addonBalance->execute(['item'=>$addonStockId,'location'=>$locationIds['storage']]);
+[$addonOnHand,$addonReserved] = $addonBalance->fetch(PDO::FETCH_NUM);
+$assert($addonOnHand==='9.400000' && $addonReserved==='0.000000','Add-on completion must consume the exact reserved quantity and clear reservation.');
+
+fwrite(STDOUT,"V3 order inventory reserve/consume/release/missing-reservation/shortage/cross-branch-scope-and-add-on-quantity integration checks passed.\n");
