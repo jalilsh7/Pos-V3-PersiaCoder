@@ -166,6 +166,11 @@ $unassignedActor = new AuthenticatedPrincipal(
     1, 999999999, $uuid(), 'ci-no-role', 'CI No Role', false,
     hash('sha256', str_repeat('n', 43)), new DateTimeImmutable('+1 hour'),
 );
+$actor = new AuthenticatedPrincipal(
+    1, $userId, $userPublicId, $prefix, 'CI Payment Manager', false,
+    hash('sha256', str_repeat('p', 43)), new DateTimeImmutable('+1 hour'),
+);
+
 $assert($permissionService->allows($actor, 'register.manage', $scope),
     'Manager role must be allowed to open and close cash sessions.');
 $assert($permissionService->allows($cashierActor, 'register.manage', $scope),
@@ -180,11 +185,6 @@ $assert(!$permissionService->allows($unassignedActor, 'register.manage', $scope)
     'A user without a role must not be allowed to open or close cash sessions.');
 $assert(!$permissionService->allows($unassignedActor, 'finance.manage', $scope),
     'A user without a role must not receive finance management permission.');
-
-$actor = new AuthenticatedPrincipal(
-    1, $userId, $userPublicId, $prefix, 'CI Payment Manager', false,
-    hash('sha256', str_repeat('p', 43)), new DateTimeImmutable('+1 hour'),
-);
 $service = new OrderPaymentService(
     $pdo,
     str_repeat('ci-payment-integration-key-', 2),
