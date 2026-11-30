@@ -35,7 +35,7 @@ $assert(str_contains($lifecycle, 'source_order_id') && str_contains($lifecycle, 
 $assert(str_contains($orderLedgerMigration, 'ADD COLUMN source_order_id') && str_contains($orderLedgerMigration, 'fk_v3_stock_ledger_source_order_scope'), 'Order ledger source reference must be business/branch scoped by migration 019.');
 $assert(str_contains($lifecycle, 'recipe_version_id = :version_id'), 'Accepted order item must pin its recipe version.');
 $assert(str_contains($lifecycle, 'pos_order_item_recipe_lines'), 'Order item recipe snapshot is missing.');
-$assert(str_contains($lifecycle, \"'storefront' : 'pos'\"), 'Reservation source type must reflect the originating sales channel.');
+$assert(str_contains($lifecycle, "'storefront' : 'pos'"), 'Reservation source type must reflect the originating sales channel.');
 $assert(str_contains($lifecycle, 'LIMIT 1 FOR UPDATE'), 'Active recipe selection must be locked against concurrent activation changes.');
 $assert(str_contains($lifecycle, 'FOR UPDATE'), 'Inventory lifecycle must lock mutable rows.');
 $assert(str_contains($lifecycle, 'ORDER BY id LOCK IN SHARE MODE') && str_contains($lifecycle, '$lockLocations'), 'Inventory location and balance locks must use a stable primary-key order.');
