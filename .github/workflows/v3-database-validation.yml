@@ -12,6 +12,7 @@ on:
       - 'v3/backend/src/Infrastructure/Database/**'
       - 'scripts/check-v3-inventory-posting-integration.php'
       - 'scripts/check-v3-order-inventory-integration.php'
+      - 'scripts/check-v3-order-payment-integration.php'
       - 'scripts/check-v3-auth-integration.php'
       - 'scripts/check-v3-customer-integration.php'
       - '.github/workflows/v3-database-validation.yml'
