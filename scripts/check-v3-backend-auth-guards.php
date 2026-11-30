@@ -85,8 +85,17 @@ foreach ($routeMatches as $routeMatch) {
     $assert(str_contains($middlewareList, '$sessionMiddleware'), $method . ' ' . $path . ' must require an authenticated session.');
     $assert(str_contains($middlewareList, '$csrfMiddleware'), $method . ' ' . $path . ' must enforce CSRF protection.');
     $assert(str_contains($middlewareList, '$originMiddleware'), $method . ' ' . $path . ' must enforce same-origin validation.');
-    $assert(strpos($middlewareList, '$sessionMiddleware') < strpos($middlewareList, '$csrfMiddleware'),
-        $method . ' ' . $path . ' must authenticate before CSRF validation.');
+    $sessionPosition = strpos($middlewareList, '$sessionMiddleware');
+    $csrfPosition = strpos($middlewareList, '$csrfMiddleware');
+    $originPosition = strpos($middlewareList, '$originMiddleware');
+    $permissionPosition = strpos($middlewareList, '$makePermissionMiddleware');
+    $assert($sessionPosition !== false && $csrfPosition !== false && $originPosition !== false
+        && $sessionPosition < $csrfPosition && $csrfPosition < $originPosition,
+        $method . ' ' . $path . ' must run session, CSRF, then Same-Origin guards in order.');
+    if ($permissionPosition !== false) {
+        $assert($originPosition < $permissionPosition,
+            $method . ' ' . $path . ' must validate CSRF and Origin before database-backed permission checks.');
+    }
 }
 $assert($checkedMutations >= 60, 'The route security audit did not inspect the expected mutating route set.');
 
