@@ -169,7 +169,7 @@ final readonly class CustomerRepository
     public function suppressEligibleMarketingRecipients(int $businessId, int $customerId, string $reason): int
     {
         if (!in_array($reason, ['consent_changed', 'customer_phone_changed', 'customer_inactive'], true)) {
-            throw new \\InvalidArgumentException('Unsupported marketing suppression reason.');
+            throw new \InvalidArgumentException('Unsupported marketing suppression reason.');
         }
         $statement = $this->connection->prepare(
             "UPDATE pos_sms_marketing_campaign_recipients
