@@ -43,7 +43,7 @@ $checks = [
         str_contains($service, 'listOpenCashSessions'),
     'cash capture endpoint is protected by POS permission, CSRF and same-origin' =>
         str_contains($routes, "'/api/v1/orders/{orderPublicId}/payments/cash'") &&
-        str_contains($routes, "\$makePermissionMiddleware('pos.sell', true), \$csrfMiddleware, \$originMiddleware"),
+        str_contains($routes, "\$csrfMiddleware, \$originMiddleware, \$makePermissionMiddleware('pos.sell', true)"),
     'cash payment controller requires JSON and forwards idempotency key' =>
         str_contains($controller, 'Content-Type must be application/json.') &&
         str_contains($controller, "header('idempotency-key')"),
@@ -69,7 +69,7 @@ $checks = [
         str_contains($orderService, "'refund_required_before_cancellation'"),
     'cash refund endpoint is protected by finance permission, CSRF and same-origin' =>
         str_contains($routes, '/payments/{paymentPublicId}/refunds/cash') &&
-        str_contains($routes, "\$makePermissionMiddleware('finance.manage', true), \$csrfMiddleware, \$originMiddleware"),
+        str_contains($routes, "\$csrfMiddleware, \$originMiddleware, \$makePermissionMiddleware('finance.manage', true)"),
     'partially refunded orders cannot bypass refund before cancellation' =>
         str_contains($orderService, "'paid', 'partially_paid', 'partially_refunded'"),
     'frontend partial-payment filter uses the backend canonical status' =>
