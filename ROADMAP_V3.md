@@ -2118,3 +2118,10 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 - [x] static contract guard به workflow اضافه شد.
 - [ ] UI/API هنوز قابلیت تعریف چند پنجره/مقدار بر اساس سایز یا variant افزودنی را ندارد؛ مقدار فعلی برای هر انتخاب گزینه یکسان است.
 - [ ] build/typecheck فرانت‌اند، PHP lint، اجرای contract script، migration و تست integration هنوز اجرا نشده‌اند.
+
+
+## یادداشت ادامه کار — ۳۰ نوامبر ۲۰۲۶
+- CI شاخه main خطای parse در `v3/backend/src/Infrastructure/Database/InventoryDocumentRepository.php` داخل `listLines()` را آشکار کرد؛ علت، literalهای SQL مانند `return` و `posted` داخل رشته PHP تک‌نقل‌قولی بود.
+- wrapper کوئری `listLines()` به رشته PHP دابل‌کوتیشن تغییر داده شد تا literalهای SQL بدون تداخل parse شوند. commit اصلاح نهایی: `b53f5ce76b3bc331db9dc41e678a83c1ae6c1a03`.
+- اجرای CI برای commit نهایی ایجاد شده و در زمان ثبت این یادداشت هنوز queued است؛ تا مشاهده نتیجه، lint و contract tests را موفق تلقی نکنید.
+- رزرو/مصرف/آزادسازی موجودی و فعال‌سازی Checkout هنوز نیازمند تست‌های یکپارچه دیتابیسی و race/idempotency هستند. Checkout عمومی همچنان hard-disabled باقی می‌ماند.
