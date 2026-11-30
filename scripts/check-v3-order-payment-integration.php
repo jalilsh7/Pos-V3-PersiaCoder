@@ -144,6 +144,17 @@ try {
 }
 $assert($crossBusinessBranchRejected,
     'A branch belonging to another business must not resolve in the selected business.');
+$businessWideBranchRejected = false;
+try {
+    $scopeResolver->resolve(new Request('GET', '/test', [
+        'x-business-id' => $businessPublicId,
+        'x-branch-id' => $branchPublicId,
+    ], '', $uuid()), false);
+} catch (HttpException $error) {
+    $businessWideBranchRejected = $error->status === 400 && $error->errorCode === 'branch_context_not_allowed';
+}
+$assert($businessWideBranchRejected,
+    'A branch context must not silently widen or alter a business-wide operation.');
 $permissionService = new PermissionService(new PermissionRepository($pdo));
 
 // Exercise the actual RBAC repository/service with seeded roles, not hard-coded route assumptions.
