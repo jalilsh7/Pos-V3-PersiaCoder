@@ -310,7 +310,7 @@ $cashOutReplay = $cashRegisters->createManualMovement(
     'ci-cash-manual-out-0001', $requestId, $ip,
 );
 $assert($cashOutReplay['replayed'] === true
-    && $cashOutReplay['body']['data']['expected_cash_amount'] === 4500,
+    && $cashOutReplay['body']['data']->expected_cash_amount === 4500,
     'A repeated manual cash-out was not idempotently replayed.');
 
 $movementCount = $pdo->prepare(
