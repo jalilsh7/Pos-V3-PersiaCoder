@@ -335,26 +335,27 @@ export function PosWorkspace() {
   }
 
   function toggleOption(group: OptionGroup, option: ProductOption) {
-    setSelectedOptions((current) => {
-      const exists = current.some((item) => item.id === option.id);
-      if (group.multiple) {
-        if (exists) {
-          setSelectedOptionQuantities((quantities) => { const next = { ...quantities }; delete next[option.id]; return next; });
-          return current.filter((item) => item.id !== option.id);
-        }
-        const selectedInGroup = current.filter((item) => group.options.some((candidate) => candidate.id === item.id)).length;
-        if (selectedInGroup >= group.maxSelect) return current;
-        setSelectedOptionQuantities((quantities) => ({ ...quantities, [option.id]: 1 }));
-        return [...current, option];
-      }
-      setSelectedOptionQuantities((quantities) => {
-        const next = { ...quantities };
-        group.options.forEach((candidate) => { delete next[candidate.id]; });
-        next[option.id] = 1;
+    const exists = selectedOptions.some((item) => item.id === option.id);
+    if (exists) {
+      setSelectedOptionQuantities((current) => {
+        const next = { ...current };
+        delete next[option.id];
         return next;
       });
-      return [...current.filter((item) => !group.options.some((candidate) => candidate.id === item.id)), option];
+      setSelectedOptions((current) => current.filter((item) => item.id !== option.id));
+      return;
+    }
+    const selectedInGroup = selectedOptions.filter((item) => group.options.some((candidate) => candidate.id === item.id)).length;
+    if (group.multiple && selectedInGroup >= group.maxSelect) return;
+    setSelectedOptionQuantities((current) => {
+      const next = { ...current };
+      if (!group.multiple) group.options.forEach((candidate) => { delete next[candidate.id]; });
+      next[option.id] = 1;
+      return next;
     });
+    setSelectedOptions((current) => group.multiple
+      ? [...current, option]
+      : [...current.filter((item) => !group.options.some((candidate) => candidate.id === item.id)), option]);
   }
 
   function confirmProductOptions() {
@@ -759,7 +760,7 @@ export function PosWorkspace() {
                             onChange={() => toggleOption(group, option)} />
                           <span>{option.name}</span><strong>{option.price ? `${option.price > 0 ? "+" : ""}${money(option.price)} تومان` : "بدون هزینه"}</strong>
                           {checked ? (
-                            <span className="pos-option-quantity" onClick={(event) => event.stopPropagation()}>
+                            <span className="pos-option-quantity" onClick={(event) => { event.preventDefault(); event.stopPropagation(); }}>
                               <button type="button" aria-label={`کاهش تعداد ${option.name}`} disabled={(selectedOptionQuantities[option.id] ?? 1) <= 1}
                                 onClick={() => setSelectedOptionQuantities((current) => ({ ...current, [option.id]: Math.max(1, (current[option.id] ?? 1) - 1) }))}>−</button>
                               <b>{money(selectedOptionQuantities[option.id] ?? 1)}</b>
