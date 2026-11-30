@@ -42,16 +42,3 @@ SELECT r.id, p.id
 FROM app_roles r
 INNER JOIN app_permissions p ON p.code = 'customers.consent.manage'
 WHERE r.code = 'manager';
-
-     AND source <> 'import')
-  )
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-INSERT IGNORE INTO app_permissions (code, description)
-VALUES ('customers.consent.manage', 'Record and withdraw customer marketing consent');
-
-INSERT IGNORE INTO app_role_permissions (role_id, permission_id)
-SELECT r.id, p.id
-FROM app_roles r
-INNER JOIN app_permissions p ON p.code = 'customers.consent.manage'
-WHERE r.code = 'manager';
