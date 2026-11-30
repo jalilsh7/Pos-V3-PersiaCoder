@@ -25,7 +25,7 @@ const fulfillmentLabels: Record<string, string> = {
 };
 const money = (value: number) => new Intl.NumberFormat("fa-IR").format(value);
 const dateTime = (value: string, timeZone: string) => {
-  const date = new Date(value.includes("Z") || /[+-]\\d\\d:\\d\\d$/.test(value) ? value : `${value.replace(" ", "T")}Z`);
+  const date = new Date(value.includes("Z") || /[+-]\d\d:\d\d$/.test(value) ? value : `${value.replace(" ", "T")}Z`);
   if (Number.isNaN(date.getTime())) return value;
   try {
     return new Intl.DateTimeFormat("fa-IR", { dateStyle: "short", timeStyle: "short", timeZone }).format(date);
