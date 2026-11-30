@@ -333,7 +333,7 @@ final readonly class InventoryDocumentRepository
                     WHERE return_line.business_id = source_line.business_id
                       AND return_line.branch_id = source_line.branch_id
                       AND return_line.source_document_line_id = source_line.id
-                      AND return_doc.document_type = \'return\'
+                      AND return_doc.document_type = 'return'
                       AND return_doc.status = 'posted'
                 ), 0)
                 - COALESCE((
@@ -583,7 +583,7 @@ final readonly class InventoryDocumentRepository
                         WHERE return_line.business_id = l.business_id
                           AND return_line.branch_id = l.branch_id
                           AND return_line.source_document_line_id = l.id
-                          AND return_doc.document_type = \'return\'
+                          AND return_doc.document_type = 'return'
                           AND return_doc.status = 'posted'
                     ), 0), 0) / l.conversion_factor_snapshot AS DECIMAL(18,6)) AS returnable_quantity,
                     l.note
