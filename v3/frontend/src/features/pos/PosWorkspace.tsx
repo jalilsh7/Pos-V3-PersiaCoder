@@ -53,6 +53,7 @@ type CartLine = {
   product: Product;
   quantity: number;
   selectedOptions: ProductOption[];
+  optionQuantities: Record<string, number>;
   variantId: string | null;
   variantName: string | null;
   variantPrice: number;
@@ -135,6 +136,7 @@ export function PosWorkspace() {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [loadingProductId, setLoadingProductId] = useState<string | null>(null);
   const [selectedOptions, setSelectedOptions] = useState<ProductOption[]>([]);
+  const [selectedOptionQuantities, setSelectedOptionQuantities] = useState<Record<string, number>>({});
   const [selectedVariantId, setSelectedVariantId] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -271,15 +273,15 @@ export function PosWorkspace() {
 
   const lineUnitPrice = (line: CartLine) =>
     line.product.base_price_amount + line.variantPrice +
-    line.selectedOptions.reduce((sum, option) => sum + option.price, 0);
+    line.selectedOptions.reduce((sum, option) => sum + option.price * (line.optionQuantities[option.id] ?? 1), 0);
   const subtotal = cart.reduce((sum, line) => sum + lineUnitPrice(line) * line.quantity, 0);
   const itemCount = cart.reduce((sum, line) => sum + line.quantity, 0);
 
-  function addConfiguredProduct(product: Product, options: ProductOption[], variantId: string | null) {
+  function addConfiguredProduct(product: Product, options: ProductOption[], optionQuantities: Record<string, number>, variantId: string | null) {
     const variant = product.variants.find((item) => item.id === variantId) ?? null;
     const configurationKey = JSON.stringify([
       variantId,
-      options.map((option) => option.id).sort(),
+      options.map((option) => [option.id, optionQuantities[option.id] ?? 1]).sort(([a], [b]) => String(a).localeCompare(String(b))),
     ]);
     setCart((current) => {
       const existing = current.find((line) => line.product.id === product.id && line.configurationKey === configurationKey);
@@ -292,6 +294,7 @@ export function PosWorkspace() {
         product,
         quantity: 1,
         selectedOptions: options,
+        optionQuantities: { ...optionQuantities },
         variantId,
         variantName: variant?.name ?? null,
         variantPrice: variant?.price ?? 0,
@@ -300,6 +303,7 @@ export function PosWorkspace() {
     });
     setEditingProduct(null);
     setSelectedOptions([]);
+    setSelectedOptionQuantities({});
     setSelectedVariantId("");
     setCreatedOrder(null);
     setReceiptOrder(null);
@@ -316,10 +320,11 @@ export function PosWorkspace() {
       const detail = mapProductDetail(await getPosCatalogProductDetails(summary.id), summary.category);
       if (!detail.is_active) return;
       if (!detail.optionGroups.length && !detail.variants.length) {
-        addConfiguredProduct(detail, [], null);
+        addConfiguredProduct(detail, [], {}, null);
       } else {
         setEditingProduct(detail);
         setSelectedOptions([]);
+        setSelectedOptionQuantities({});
         setSelectedVariantId(detail.variants.length === 1 ? detail.variants[0].id : "");
       }
     } catch (cause) {
@@ -333,11 +338,21 @@ export function PosWorkspace() {
     setSelectedOptions((current) => {
       const exists = current.some((item) => item.id === option.id);
       if (group.multiple) {
-        if (exists) return current.filter((item) => item.id !== option.id);
+        if (exists) {
+          setSelectedOptionQuantities((quantities) => { const next = { ...quantities }; delete next[option.id]; return next; });
+          return current.filter((item) => item.id !== option.id);
+        }
         const selectedInGroup = current.filter((item) => group.options.some((candidate) => candidate.id === item.id)).length;
         if (selectedInGroup >= group.maxSelect) return current;
+        setSelectedOptionQuantities((quantities) => ({ ...quantities, [option.id]: 1 }));
         return [...current, option];
       }
+      setSelectedOptionQuantities((quantities) => {
+        const next = { ...quantities };
+        group.options.forEach((candidate) => { delete next[candidate.id]; });
+        next[option.id] = 1;
+        return next;
+      });
       return [...current.filter((item) => !group.options.some((candidate) => candidate.id === item.id)), option];
     });
   }
@@ -349,7 +364,7 @@ export function PosWorkspace() {
       return count < group.minSelect || count > group.maxSelect;
     });
     if (invalidGroup || (editingProduct.variants.length > 0 && !selectedVariantId)) return;
-    addConfiguredProduct(editingProduct, selectedOptions, selectedVariantId || null);
+    addConfiguredProduct(editingProduct, selectedOptions, selectedOptionQuantities, selectedVariantId || null);
   }
 
   function changeQuantity(configurationKey: string, delta: number) {
@@ -393,7 +408,7 @@ export function PosWorkspace() {
         product_id: line.product.id,
         variant_id: line.variantId,
         quantity: line.quantity,
-        options: line.selectedOptions.map((option) => option.id),
+        options: line.selectedOptions.map((option) => ({ id: option.id, quantity: line.optionQuantities[option.id] ?? 1 })),
       })),
     };
     const signature = JSON.stringify(payload);
@@ -642,7 +657,7 @@ export function PosWorkspace() {
                 <div className="pos-receipt-item" key={`${createdOrder.id}-${index}`}>
                   <div><strong>{item.name}{item.variant_name ? ` · ${item.variant_name}` : ""}</strong><small>{item.quantity} × {money(item.unit_price_amount)} تومان</small></div>
                   <b>{money(item.line_total_amount)} تومان</b>
-                  {item.options.length ? <small className="pos-receipt-options">{item.options.map((option) => `${option.group_name}: ${option.name}`).join("، ")}</small> : null}
+                  {item.options.length ? <small className="pos-receipt-options">{item.options.map((option) => `${option.group_name}: ${option.name}${option.quantity > 1 ? ` × ${money(option.quantity)}` : ""}`).join("، ")}</small> : null}
                 </div>
               ))}
               <div className="pos-receipt-divider" />
@@ -743,6 +758,15 @@ export function PosWorkspace() {
                             disabled={!checked && group.multiple && selectedCount >= group.maxSelect}
                             onChange={() => toggleOption(group, option)} />
                           <span>{option.name}</span><strong>{option.price ? `${option.price > 0 ? "+" : ""}${money(option.price)} تومان` : "بدون هزینه"}</strong>
+                          {checked ? (
+                            <span className="pos-option-quantity" onClick={(event) => event.stopPropagation()}>
+                              <button type="button" aria-label={`کاهش تعداد ${option.name}`} disabled={(selectedOptionQuantities[option.id] ?? 1) <= 1}
+                                onClick={() => setSelectedOptionQuantities((current) => ({ ...current, [option.id]: Math.max(1, (current[option.id] ?? 1) - 1) }))}>−</button>
+                              <b>{money(selectedOptionQuantities[option.id] ?? 1)}</b>
+                              <button type="button" aria-label={`افزایش تعداد ${option.name}`} disabled={(selectedOptionQuantities[option.id] ?? 1) >= 100}
+                                onClick={() => setSelectedOptionQuantities((current) => ({ ...current, [option.id]: Math.min(100, (current[option.id] ?? 1) + 1) }))}>+</button>
+                            </span>
+                          ) : null}
                         </label>
                       );
                     })}
@@ -753,7 +777,7 @@ export function PosWorkspace() {
                 <span>قیمت پایه + مدل + افزودنی‌ها</span>
                 <strong>{money(editingProduct.base_price_amount +
                   (editingProduct.variants.find((item) => item.id === selectedVariantId)?.price ?? 0) +
-                  selectedOptions.reduce((sum, option) => sum + option.price, 0))} تومان</strong>
+                  selectedOptions.reduce((sum, option) => sum + option.price * (selectedOptionQuantities[option.id] ?? 1), 0))} تومان</strong>
               </div>
               <Button variant="primary" onClick={confirmProductOptions}
                 disabled={(editingProduct.variants.length > 0 && !selectedVariantId) || editingProduct.optionGroups.some((group) => {
@@ -779,7 +803,7 @@ export function PosWorkspace() {
                     <strong>{line.product.name}</strong>
                     {line.variantName ? <small>{line.variantName}</small> : null}
                     <small>{money(lineUnitPrice(line))} تومان</small>
-                    {line.selectedOptions.length ? <small>{line.selectedOptions.map((option) => option.name).join("، ")}</small> : null}
+                    {line.selectedOptions.length ? <small>{line.selectedOptions.map((option) => `${option.name}${(line.optionQuantities[option.id] ?? 1) > 1 ? ` × ${money(line.optionQuantities[option.id])}` : ""}`).join("، ")}</small> : null}
                   </div>
                   <div className="pos-quantity">
                     <button type="button" onClick={() => changeQuantity(line.configurationKey, 1)} aria-label={`افزایش ${line.product.name}`}><Plus size={13} /></button>
