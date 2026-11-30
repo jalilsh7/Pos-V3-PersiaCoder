@@ -7,6 +7,7 @@ $service = file_get_contents($root . '/v3/backend/src/Recipes/RecipeService.php'
 $controller = file_get_contents($root . '/v3/backend/src/Recipes/RecipeController.php');
 $catalogService = file_get_contents($root . '/v3/backend/src/Catalog/CatalogService.php');
 $catalogRepository = file_get_contents($root . '/v3/backend/src/Infrastructure/Database/CatalogRepository.php');
+$recipeRepository = file_get_contents($root . '/v3/backend/src/Infrastructure/Database/RecipeRepository.php');
 
 $assert = static function (bool $condition, string $message): void {
     if (!$condition) throw new RuntimeException($message);
@@ -52,8 +53,8 @@ $assert(str_contains($service, 'countRecipeVersionLines'), 'Audit snapshot must 
 $assert(str_contains($service, 'findConversionFactor') && str_contains($service, 'createRecipeLine'), 'Recipe lines must resolve and persist unit conversion snapshots.');
 $assert(str_contains($service, 'retireActiveVersions'), 'Activating a recipe must retire the previous active version.');
 $assert(str_contains($service, 'lockRecipeForVersionActivation')
-    && str_contains($catalogRepository, 'SELECT id FROM pos_recipes')
-    && str_contains($catalogRepository, 'LIMIT 1 FOR UPDATE'),
+    && str_contains($recipeRepository, 'SELECT id FROM pos_recipes')
+    && str_contains($recipeRepository, 'LIMIT 1 FOR UPDATE'),
     'Concurrent activations of different draft versions must serialize on the parent recipe row.');
 $assert(is_string($catalogService) && str_contains($catalogService, "'variant_sku_exists'")
     && str_contains($catalogService, 'variantSkuExists($scope->businessId, $productId, $sku)'),
