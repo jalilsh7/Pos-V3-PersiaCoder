@@ -670,7 +670,7 @@ export type CreatePosOrderPayload = {
     product_id: string;
     variant_id: string | null;
     quantity: number;
-    options: string[];
+    options: (string | { id: string; quantity: number })[];
   }[];
 };
 
