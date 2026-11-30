@@ -2,6 +2,11 @@ name: V3 Frontend Validation
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'v3/frontend/**'
+      - '.github/workflows/v3-frontend-validation.yml'
 
 permissions:
   contents: read
