@@ -2,6 +2,14 @@ name: V3 database engine validation
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'database/v3/schema.sql'
+      - 'database/v3/migrations/**'
+      - 'v3/backend/src/Orders/OrderInventoryLifecycleService.php'
+      - 'scripts/check-v3-order-inventory-integration.php'
+      - '.github/workflows/v3-database-validation.yml'
 
 permissions:
   contents: read
