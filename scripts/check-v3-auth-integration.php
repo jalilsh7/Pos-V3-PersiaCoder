@@ -435,6 +435,31 @@ $assert($missingOptionRejected, 'POS order creation accepted a missing required 
 $orderCount->execute(['business_id' => $businessId, 'branch_id' => $branchId, 'public_id' => $createdOrderPublicId]);
 $assert((int) $orderCount->fetchColumn() === 1, 'A rejected POS order attempt changed the existing order count.');
 
+$unpaidAcceptanceBlocked = false;
+try {
+    $orderService->transition(
+        $newPrincipal, $orderScope, $createdOrderPublicId,
+        ['to_status' => 'accepted'], 'ci-order-unpaid-accept-' . bin2hex(random_bytes(8)),
+        $requestId(), '127.0.0.1',
+    );
+} catch (HttpException $error) {
+    $unpaidAcceptanceBlocked = $error->status === 409
+        && $error->errorCode === 'pos_payment_required_before_acceptance';
+}
+$assert($unpaidAcceptanceBlocked, 'Unpaid POS order was accepted into preparation.');
+
+// The dedicated payment integration suite verifies real cash capture and ledger effects.
+// This order-lifecycle suite marks its fixture paid after proving the unpaid guard.
+$markFixturePaid = $pdo->prepare(
+    "UPDATE pos_orders SET payment_status = 'paid'
+     WHERE business_id = :business_id AND branch_id = :branch_id AND public_id = :public_id
+       AND payment_status = 'unpaid'"
+);
+$markFixturePaid->execute([
+    'business_id' => $businessId, 'branch_id' => $branchId, 'public_id' => $createdOrderPublicId,
+]);
+$assert($markFixturePaid->rowCount() === 1, 'Unable to prepare the POS order fixture as paid after guard verification.');
+
 $acceptKey = 'ci-order-accept-' . bin2hex(random_bytes(8));
 $accepted = $orderService->transition(
     $newPrincipal, $orderScope, $createdOrderPublicId, ['to_status' => 'accepted'], $acceptKey, $requestId(), '127.0.0.1',
