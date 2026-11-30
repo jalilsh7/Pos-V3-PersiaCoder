@@ -66,13 +66,9 @@ $assert(str_contains($middlewareResponse->body, '"ordered":true'), 'Route middle
 $routesSource = file_get_contents($root . '/v3/backend/public/index.php');
 if (!is_string($routesSource)) throw new RuntimeException('Unable to read API route definitions.');
 $routePattern = <<<'REGEX'
-~\\$router->add\\(\\s*'([A-Z]+)'\\s*,\\s*'([^']+)'[\\s\\S]*?\\n\\s*\\[([^\\]]*)\\],?\\s*\\n\\s*\\);~
+~\$router->add\(\s*'([A-Z]+)'\s*,\s*'([^']+)'[\s\S]*?\n\s*\[([^\]]*)\],?\s*\n\s*\);~
 REGEX;
-preg_match_all($routePattern, $routesSource, $routeMatches, PREG_SET_ORDER);/",
-    $routesSource,
-    $routeMatches,
-    PREG_SET_ORDER,
-);
+preg_match_all($routePattern, $routesSource, $routeMatches, PREG_SET_ORDER);
 $mutatingMethods = ['POST', 'PUT', 'PATCH', 'DELETE'];
 $checkedMutations = 0;
 foreach ($routeMatches as $routeMatch) {
