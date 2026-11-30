@@ -164,7 +164,9 @@ $consentReplay = $service->recordMarketingSmsConsent(
 );
 $assert($consentReplay['replayed'] === true, 'Consent grant retry was not idempotent.');
 $consentState = $service->get($scope, $customerId)['marketing_consent'];
-$assert($consentState['decision'] === 'stale' && count($consentState['history']) === 1,
+$assert($consentState['decision'] === 'stale' && count($consentState['history']) === 2
+    && $consentState['history'][0]['decision'] === 'invalidated'
+    && $consentState['history'][1]['decision'] === 'granted',
     'Phone-change invalidation or append-only consent history is incorrect.');
 
 $missingEvidenceBlocked = false;
@@ -187,8 +189,8 @@ $consentWithdrawn = $service->recordMarketingSmsConsent(
 $assert($consentWithdrawn['body']['data']['consent']['decision'] === 'withdrawn',
     'Marketing consent withdrawal was not recorded.');
 $withdrawnState = $service->get($scope, $customerId)['marketing_consent'];
-$assert($withdrawnState['decision'] === 'withdrawn' && count($withdrawnState['history']) === 2,
-    'Consent withdrawal did not supersede the grant while preserving history.');
+$assert($withdrawnState['decision'] === 'withdrawn' && count($withdrawnState['history']) === 3,
+    'Consent withdrawal did not supersede prior consent events while preserving history.');
 
 $insertOrder = $pdo->prepare(
     "INSERT INTO pos_orders
