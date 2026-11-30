@@ -614,7 +614,7 @@ export function OrderCenter({ timeZone }: { timeZone: string }) {
                   <article className="orders-detail-item" key={`${selectedOrder.id}-${index}`}>
                     <div><strong>{item.name}{item.variant_name ? ` · ${item.variant_name}` : ""}</strong>
                       <span>{item.quantity} × {money(item.unit_price_amount)} تومان</span></div>
-                    {item.options.length ? <small>انتخاب‌ها: {item.options.map((option) => `${option.group_name}: ${option.name}`).join("، ")}</small> : null}
+                    {item.options.length ? <small>انتخاب‌ها: {item.options.map((option) => `${option.group_name}: ${option.name}${Number(option.quantity) > 1 ? ` × ${money(Number(option.quantity))}` : ""}`).join("، ")}</small> : null}
                     <b>{money(item.line_total_amount)} تومان</b>
                   </article>
                 ))}
