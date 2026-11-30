@@ -2173,3 +2173,11 @@ PersiaCoder POS V3 یک سامانه جامع و یکپارچه مدیریت ک�
 - Backend CI passed on commit `996b4e8e` (PHP 8.2/8.3/8.4). The preceding middleware integration run `6e389335` also passed Backend and database CI (MySQL 8.4, MariaDB 10.6).
 - CI: https://github.com/jalilsh7/Pos-V3-PersiaCoder/actions/runs/46513210812
 - Follow-up: add end-to-end request dispatch coverage combining session authentication, permission/scope resolution, CSRF and origin guards; current new tests cover permission middleware integration and static route-chain contracts, not a full live HTTP/database pipeline.
+
+
+### Mutating-route middleware order hardening (2026-12-01)
+- Audited all 69 mutating API routes. Found 66 permission-protected routes executed the database-backed permission/scope check before CSRF and Same-Origin validation.
+- Reordered those 66 routes to run session authentication → CSRF validation → Same-Origin validation → permission/scope check. Three mutation routes have distinct intended chains (login, password change, logout) and were not altered.
+- Extended `scripts/check-v3-backend-auth-guards.php` to enforce the order and prevent regressions. Updated payment route contract checks to match the hardened order.
+- Backend CI passed for PHP 8.2/8.3/8.4 on commit `ed5f38a4`: https://github.com/jalilsh7/Pos-V3-PersiaCoder/actions/runs/46514041744
+- This is middleware-order hardening; it does not replace full browser/staging security testing.
