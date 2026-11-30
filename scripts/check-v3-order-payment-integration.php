@@ -318,13 +318,20 @@ $movementCount = $pdo->prepare(
      WHERE business_id = :business_id AND branch_id = :branch_id AND session_id = :session_id
        AND movement_type = :movement_type'
 );
+$reviewSessionQuery = $pdo->prepare(
+    'SELECT id FROM pos_cash_sessions
+     WHERE business_id = :business_id AND branch_id = :branch_id AND public_id = :public_id'
+);
+$reviewSessionQuery->execute([
+    'business_id' => $businessId,
+    'branch_id' => $branchId,
+    'public_id' => $reviewSessionId,
+]);
+$reviewSessionDbId = (int) $reviewSessionQuery->fetchColumn();
 $movementCount->execute([
     'business_id' => $businessId,
     'branch_id' => $branchId,
-    'session_id' => (int) $pdo->query(
-        "SELECT id FROM pos_cash_sessions WHERE business_id = " . $businessId . " AND branch_id = " . $branchId .
-        " AND public_id = " . $pdo->quote($reviewSessionId)
-    )->fetchColumn(),
+    'session_id' => $reviewSessionDbId,
     'movement_type' => 'manual_out',
 ]);
 $assert((int) $movementCount->fetchColumn() === 1,
@@ -361,6 +368,18 @@ $review = $cashRegisters->reviewSession(
 $assert($review['body']['data']['status'] === 'closed'
     && $review['body']['data']['reviewed'] === true,
     'A reviewed cash session did not transition from requires_review to closed.');
+
+$closedSessionMovementBlocked = false;
+try {
+    $cashRegisters->createManualMovement(
+        $actor, $scope, $reviewSessionId,
+        ['direction' => 'in', 'amount' => 100, 'reason' => 'CI closed-session mutation attempt'],
+        'ci-cash-manual-after-close', $requestId, $ip,
+    );
+} catch (HttpException $error) {
+    $closedSessionMovementBlocked = $error->status === 409 && $error->errorCode === 'cash_session_not_open';
+}
+$assert($closedSessionMovementBlocked, 'A closed cash session accepted a new manual movement.');
 
 $registerRows = $cashRegisters->list($scope)['registers'];
 $reviewedRegister = array_values(array_filter(
