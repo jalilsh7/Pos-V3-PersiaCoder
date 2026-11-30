@@ -382,7 +382,7 @@ $returnLedgerRow = $returnLedger->fetch(PDO::FETCH_ASSOC);
 $assert($returnLedgerRow !== false && $returnLedgerRow['quantity_delta'] === '0.400000'
     && $returnLedgerRow['unit_cost_snapshot'] === '1666.66666667'
     && $returnLedgerRow['total_cost_amount'] === '667',
-    'Return ledger did not preserve source-line cost valuation.');
+    'Return ledger did not preserve source-line cost valuation: ' . json_encode($returnLedgerRow, JSON_UNESCAPED_UNICODE));
 
 $returnDraftOne = $createDocument([
     'document_type' => 'return', 'source_document_id' => $adjustmentOut,
