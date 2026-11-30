@@ -47,6 +47,27 @@ $assert(str_contains($workspace, 'type="date"') && str_contains($workspace, 'fro
 
 $posWorkspace = file_get_contents(__DIR__ . '/../v3/frontend/src/features/pos/PosWorkspace.tsx');
 
+$assert(str_contains($service, "invalid_order_option_quantity")
+    && str_contains($service, "is_int($optionQuantity)")
+    && str_contains($service, "$optionQuantity < 1 || $optionQuantity > 100"),
+    'Backend must strictly validate each add-on quantity as an integer from 1 to 100.');
+$assert(str_contains($service, "'quantity' => (int) $optionSelection['quantity']")
+    && str_contains($service, "(int) $selectedOption['quantity']"),
+    'Backend order pricing and resolved option snapshots must preserve selected add-on quantity.');
+$assert(str_contains($repository, 'price_delta_amount, quantity')
+    && str_contains($repository, "'quantity' => $quantity"),
+    'Order option repository must persist the selected quantity in the immutable order snapshot.');
+$assert(str_contains($repository, 'option.quantity')
+    || str_contains($repository, 'oio.quantity'),
+    'Order detail reads must return the persisted add-on quantity.');
+$assert(str_contains($client, 'options: (string | { id: string; quantity: number })[]')
+    && str_contains($posWorkspace, 'quantity: line.optionQuantities[option.id] ?? 1'),
+    'POS client must send each selected option identifier and quantity to the order API.');
+$assert(str_contains($posWorkspace, 'selectedOptionQuantities')
+    && str_contains($posWorkspace, 'Math.min(100')
+    && str_contains($posWorkspace, 'Math.max(1'),
+    'POS option quantity controls must enforce the supported 1..100 range.');
+
 $assert(str_contains($client, 'getPosCatalogProducts') && str_contains($client, '/catalog/products?'), 'POS catalog list client is missing.');
 $assert(str_contains($client, 'getPosCatalogProductDetails') && str_contains($client, '`/catalog/products/${encodeURIComponent(productId)}`'), 'POS product configuration detail client is missing.');
 $assert(str_contains($client, 'createPosOrder') && str_contains($client, 'Idempotency-Key'), 'POS order creation client or idempotency header is missing.');
