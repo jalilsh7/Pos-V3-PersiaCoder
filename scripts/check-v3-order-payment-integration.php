@@ -161,6 +161,43 @@ $createRoleActor = static function (string $roleCode, string $label) use (
     );
 };
 $cashierActor = $createRoleActor('cashier', 'CI Cashier');
+
+// A branch-only cashier grant must not leak into another branch of the same business.
+$secondBranchPublicId = $uuid();
+$insertBranch = $pdo->prepare(
+    'INSERT INTO pos_branches (public_id, business_id, code, name)
+     VALUES (:public_id, :business_id, :code, :name)'
+);
+$insertBranch->execute([
+    'public_id' => $secondBranchPublicId,
+    'business_id' => $businessId,
+    'code' => $prefix . '-branch-2',
+    'name' => 'CI Isolated Branch',
+]);
+$secondBranchId = (int) $pdo->lastInsertId();
+$branchCashierPublicId = $uuid();
+$branchCashierUsername = $prefix . '-branch-cashier';
+$insertRoleUser->execute([
+    'public_id' => $branchCashierPublicId,
+    'username' => $branchCashierUsername,
+    'password_hash' => password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT),
+    'display_name' => 'CI Branch Cashier',
+]);
+$branchCashierUserId = (int) $pdo->lastInsertId();
+$cashierRoleId = (int) $roleIdStatement->execute(['code' => 'cashier']) && $roleIdStatement->fetchColumn();
+$pdo->prepare(
+    'INSERT INTO app_user_branch_roles (user_id, branch_id, role_id)
+     VALUES (:user_id, :branch_id, :role_id)'
+)->execute([
+    'user_id' => $branchCashierUserId,
+    'branch_id' => $branchId,
+    'role_id' => $cashierRoleId,
+]);
+$branchCashierActor = new AuthenticatedPrincipal(
+    1, $branchCashierUserId, $branchCashierPublicId, $branchCashierUsername, 'CI Branch Cashier', false,
+    hash('sha256', str_repeat('b', 43)), new DateTimeImmutable('+1 hour'),
+);
+$secondBranchScope = new BusinessScope($businessId, $businessPublicId, $secondBranchId, $secondBranchPublicId);
 $waiterActor = $createRoleActor('waiter', 'CI Waiter');
 $unassignedActor = new AuthenticatedPrincipal(
     1, 999999999, $uuid(), 'ci-no-role', 'CI No Role', false,
@@ -173,6 +210,12 @@ $actor = new AuthenticatedPrincipal(
 
 $assert($permissionService->allows($actor, 'register.manage', $scope),
     'Manager role must be allowed to open and close cash sessions.');
+$assert($permissionService->allows($branchCashierActor, 'register.manage', $scope),
+    'Branch-assigned cashier must be allowed in the assigned branch.');
+$assert(!$permissionService->allows($branchCashierActor, 'register.manage', $secondBranchScope),
+    'Branch-assigned cashier must not receive permissions in another branch of the same business.');
+$assert(!$permissionService->allows($branchCashierActor, 'finance.manage', $scope),
+    'Branch-assigned cashier must not receive finance management permission.');
 $assert($permissionService->allows($cashierActor, 'register.manage', $scope),
     'Cashier role must be allowed to open and close cash sessions.');
 $assert(!$permissionService->allows($cashierActor, 'finance.manage', $scope),
