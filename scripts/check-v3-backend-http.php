@@ -61,4 +61,61 @@ $failed = (new Kernel($router))->handle(new Request('GET', '/api/v1/failure', []
 $assert($failed->status === 500, 'Unexpected exception must return 500.');
 $assert(!str_contains($failed->body, 'Sensitive internal detail'), 'Internal exception details leaked.');
 
+// Exercise the real Router dispatch chain: middleware order, request propagation, and short-circuiting.
+$middlewareOrder = [];
+$chainRouter = new Router();
+$chainRouter->add('POST', '/api/v1/test-chain', static function (Request $request) use (&$middlewareOrder): Response {
+    $middlewareOrder[] = 'handler';
+    $asserted = $request->attribute('chain_context');
+    if ($asserted !== ['authenticated' => true, 'csrf' => true, 'origin' => true]) {
+        throw new RuntimeException('Router did not propagate middleware request attributes to the handler.');
+    }
+    return Response::success(['chain' => 'passed']);
+}, [
+    static function (Request $request, array $parameters, callable $next) use (&$middlewareOrder): Response {
+        $middlewareOrder[] = 'session';
+        return $next($request->withAttribute('chain_context', ['authenticated' => true]));
+    },
+    static function (Request $request, array $parameters, callable $next) use (&$middlewareOrder): Response {
+        $middlewareOrder[] = 'csrf';
+        $context = $request->attribute('chain_context');
+        if (!is_array($context) || ($context['authenticated'] ?? false) !== true) {
+            throw new RuntimeException('CSRF stage must run after authentication.');
+        }
+        $context['csrf'] = true;
+        return $next($request->withAttribute('chain_context', $context));
+    },
+    static function (Request $request, array $parameters, callable $next) use (&$middlewareOrder): Response {
+        $middlewareOrder[] = 'origin';
+        $context = $request->attribute('chain_context');
+        if (!is_array($context) || ($context['csrf'] ?? false) !== true) {
+            throw new RuntimeException('Origin stage must run after CSRF.');
+        }
+        $context['origin'] = true;
+        return $next($request->withAttribute('chain_context', $context));
+    },
+]);
+$chainResponse = (new Kernel($chainRouter))->handle(new Request('POST', '/api/v1/test-chain', [], '', 'test-request-0009'));
+$assert($chainResponse->status === 200, 'Router middleware chain must reach the handler.');
+$assert($middlewareOrder === ['session', 'csrf', 'origin', 'handler'], 'Router must preserve declared middleware order.');
+
+$shortCircuitReachedHandler = false;
+$shortCircuitRouter = new Router();
+$shortCircuitRouter->add('POST', '/api/v1/test-short-circuit',
+    static function () use (&$shortCircuitReachedHandler): Response {
+        $shortCircuitReachedHandler = true;
+        return Response::success();
+    },
+    [
+        static function (Request $request, array $parameters, callable $next): Response {
+            throw new HttpException(403, 'csrf_token_invalid', 'CSRF rejected.');
+        },
+        static fn (Request $request, array $parameters, callable $next): Response => $next($request),
+    ],
+);
+$shortCircuitResponse = (new Kernel($shortCircuitRouter))->handle(new Request('POST', '/api/v1/test-short-circuit', [], '', 'test-request-0010'));
+$assert($shortCircuitResponse->status === 403 && !$shortCircuitReachedHandler,
+    'A rejected middleware stage must stop later middleware and the route handler.');
+
 echo "V3 backend HTTP checks passed.\n";
+
