@@ -1680,3 +1680,11 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - Database engine validation run `46509558428` با نتیجه success در هر دو job MariaDB 10.6 و MySQL 8.4 کامل شد؛ نصب baseline، بررسی metadata/constraints و اجرای guarded installer و checksum migration runner موفق شدند.
 - این دو run خطای صفحه‌بندی مشتریان را در اجرای یکپارچه DB پوشش داده و رفع‌شدن آن را تأیید می‌کنند. تست‌های UI/E2E مرورگر، تست دستی واقعی، staging/production و فعال‌سازی storefront checkout همچنان جداگانه باقی هستند.
 - Storefront checkout همچنان hard-disabled است و نباید صرفاً به‌دلیل سبز شدن CI فعال شود.
+
+
+## ادامه کار — ۱ دسامبر ۲۰۲۶
+- Backend CI برای commit afc163c6 (run 46511435088) و commit 157df8c7 (run 46511440978) در PHP 8.2/8.3/8.4 موفق شد.
+- ممیزی routeها نشان داد permissionهای cash.session.open و cash.session.close در RBAC seed نشده‌اند. migration 003 برای نقش‌های manager و cashier مجوز register.manage را seed می‌کند؛ هر دو route به register.manage تغییر یافتند.
+- scripts/check-v3-order-payments.php اکنون guard قراردادی دارد که routeها را با مجوز seedشده تطبیق می‌دهد.
+- commits: afc163c6a580abcee4f76d91f314229bd15d7d60 و 157df8c7a1a1abeb83349160b8019b884a9b9ee5. تست API با نقش‌های واقعی، browser/E2E و staging همچنان اجرا نشده‌اند.
+- گام بعد: سناریوهای route-level با نقش‌های مجاز/غیرمجاز را به تست integration اضافه کنید؛ فاز را نبندید.
