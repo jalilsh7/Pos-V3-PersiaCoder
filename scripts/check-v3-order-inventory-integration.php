@@ -236,6 +236,11 @@ $s = $pdo->prepare("INSERT INTO pos_stock_items (business_id,public_id,code,name
  VALUES (:business,:public,:code,'CI Add-on Stock',:unit,1,'block')");
 $s->execute(['business'=>$businessId,'public'=>$addonPublicId,'code'=>$prefix.'-addon','unit'=>$unitId]);
 $addonStockId = (int)$pdo->lastInsertId();
+$addonProductPublicId = $uuid();
+$s = $pdo->prepare("INSERT INTO pos_products (business_id,public_id,name,product_type,base_price_amount,tax_rate_bps,is_active)
+ VALUES (:business,:public,'CI Add-on Only Product','prepared',10000,0,1)");
+$s->execute(['business'=>$businessId,'public'=>$addonProductPublicId]);
+$addonProductId = (int)$pdo->lastInsertId();
 $balance->execute(['item'=>$addonStockId,'business'=>$businessId,'branch'=>$branchId,'location'=>$locationIds['storage'],'on_hand'=>'10.000000','cost'=>'1000.00000000']);
 
 $groupPublicId = $uuid();
@@ -259,7 +264,7 @@ $s->execute(['business'=>$businessId,'branch'=>$branchId,'public'=>$addonOrderPu
 $addonOrderId = (int)$pdo->lastInsertId();
 $s = $pdo->prepare("INSERT INTO pos_order_items (business_id,branch_id,order_id,product_id,variant_id,product_name_snapshot,quantity,unit_price_amount,line_total_amount)
  VALUES (:business,:branch,:order,:product,NULL,'CI Add-on Product',2.000,10000,20000)");
-$s->execute(['business'=>$businessId,'branch'=>$branchId,'order'=>$addonOrderId,'product'=>$productId]);
+$s->execute(['business'=>$businessId,'branch'=>$branchId,'order'=>$addonOrderId,'product'=>$addonProductId]);
 $addonOrderItemId = (int)$pdo->lastInsertId();
 $s = $pdo->prepare("INSERT INTO pos_order_item_options
  (business_id,branch_id,order_item_id,option_group_id,option_id,group_name_snapshot,option_name_snapshot,price_delta_amount,quantity)
