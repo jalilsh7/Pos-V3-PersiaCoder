@@ -186,7 +186,7 @@ final readonly class InventoryDocumentRepository
     public function listValuationLines(int $businessId, int $branchId, int $documentId): array
     {
         $s = $this->connection->prepare(
-            'SELECT l.public_id AS line_id, l.source_document_line_id, si.public_id AS stock_item_id, si.name AS stock_item_name,
+            "SELECT l.public_id AS line_id, l.source_document_line_id, si.public_id AS stock_item_id, si.name AS stock_item_name,
                     l.quantity, u.code AS unit_code, l.base_quantity,
                     l.unit_cost_snapshot, l.total_cost_amount
              FROM pos_stock_document_lines l
@@ -195,7 +195,7 @@ final readonly class InventoryDocumentRepository
              INNER JOIN pos_units u ON u.id = l.unit_id
              WHERE l.business_id = :business_id AND l.branch_id = :branch_id
                AND l.document_id = :document_id
-             ORDER BY l.id ASC'
+             ORDER BY l.id ASC"
         );
         $s->execute([
             'business_id' => $businessId, 'branch_id' => $branchId, 'document_id' => $documentId,
