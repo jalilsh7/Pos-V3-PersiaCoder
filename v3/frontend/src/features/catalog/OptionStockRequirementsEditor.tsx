@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Save, Trash2 } from "lucide-react";
 import {
   getInventoryStockItems, getOptionStockRequirements, saveOptionStockRequirements,
-  type InventoryStockItem, type OptionStockRequirement,
+  type InventoryStockItem,
 } from "../../shared/api/client";
 import { Button, SelectField, TextField } from "../../shared/ui";
 
