@@ -62,4 +62,35 @@ $router->add(
 $middlewareResponse = $router->dispatch(new Request('POST', '/api/v1/middleware-check', [], '', 'test-request-0014'));
 $assert(str_contains($middlewareResponse->body, '"ordered":true'), 'Route middleware must execute in registration order.');
 
+// Contract-check every mutating API route for the complete browser security chain.
+$routesSource = file_get_contents($root . '/v3/backend/public/index.php');
+if (!is_string($routesSource)) throw new RuntimeException('Unable to read API route definitions.');
+preg_match_all(
+    "/\\$router->add\\(\\s*'([A-Z]+)'\\s*,\\s*'([^']+)'[\\s\\S]*?\\n\\s*\\[([^\\]]*)\\],?\\s*\\n\\s*\\);/",
+    $routesSource,
+    $routeMatches,
+    PREG_SET_ORDER,
+);
+$mutatingMethods = ['POST', 'PUT', 'PATCH', 'DELETE'];
+$checkedMutations = 0;
+foreach ($routeMatches as $routeMatch) {
+    $method = $routeMatch[1];
+    $path = $routeMatch[2];
+    $middlewareList = $routeMatch[3];
+    if (!in_array($method, $mutatingMethods, true)) continue;
+    // Login is intentionally unauthenticated and is protected by strict Origin validation.
+    if ($method === 'POST' && $path === '/api/v1/auth/login') {
+        $assert(str_contains($middlewareList, '$originMiddleware'), 'Login must enforce same-origin validation.');
+        continue;
+    }
+    $checkedMutations++;
+    $assert(str_contains($middlewareList, '$sessionMiddleware'), $method . ' ' . $path . ' must require an authenticated session.');
+    $assert(str_contains($middlewareList, '$csrfMiddleware'), $method . ' ' . $path . ' must enforce CSRF protection.');
+    $assert(str_contains($middlewareList, '$originMiddleware'), $method . ' ' . $path . ' must enforce same-origin validation.');
+    $assert(strpos($middlewareList, '$sessionMiddleware') < strpos($middlewareList, '$csrfMiddleware'),
+        $method . ' ' . $path . ' must authenticate before CSRF validation.');
+}
+$assert($checkedMutations >= 60, 'The route security audit did not inspect the expected mutating route set.');
+
 echo "V3 backend authentication guard checks passed.\n";
+
