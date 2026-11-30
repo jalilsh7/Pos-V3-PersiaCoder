@@ -570,7 +570,7 @@ final readonly class InventoryDocumentRepository
     private function listLines(int $businessId, int $branchId, int $documentId): array
     {
         $s = $this->connection->prepare(
-            'SELECT l.public_id AS line_id, l.source_document_line_id, si.public_id AS stock_item_id, si.name AS stock_item_name,
+            "SELECT l.public_id AS line_id, l.source_document_line_id, si.public_id AS stock_item_id, si.name AS stock_item_name,
                     l.quantity, u.code AS unit_code, u.name AS unit_name,
                     l.conversion_factor_snapshot, l.base_quantity,
                     CAST(GREATEST(l.base_quantity - COALESCE((
@@ -593,7 +593,7 @@ final readonly class InventoryDocumentRepository
              INNER JOIN pos_units u ON u.id = l.unit_id
              WHERE l.business_id = :business_id AND l.branch_id = :branch_id
                AND l.document_id = :document_id
-             ORDER BY l.id ASC'
+             ORDER BY l.id ASC"
         );
         $s->execute(['business_id' => $businessId, 'branch_id' => $branchId, 'document_id' => $documentId]);
         return array_map(static fn (array $r): array => [
