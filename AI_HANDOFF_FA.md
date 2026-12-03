@@ -1704,3 +1704,12 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - Added an automated route contract assertion for exact guard order and aligned cash payment/refund route contract tests.
 - Backend CI passed on commit `ed5f38a4` (PHP 8.2/8.3/8.4): https://github.com/jalilsh7/Pos-V3-PersiaCoder/actions/runs/46514041744
 - Full live browser/staging security verification remains pending.
+
+
+## ادامه کار — Release 1 scope alignment (2026-12-04)
+- مرجع محدوده فعلی انتشار اول: DEC-2026-018 در FINAL_PRODUCT_DECISIONS_FA.md؛ نقشه اجرایی ۱۲ فازی در ROADMAP_V3.md.
+- وضعیت گزارش به مالک: **فاز ۱ از ۱۲، در حال تکمیل**. فاز ۱ تا هم‌راستاسازی اسناد مرجع و تثبیت قراردادهای معماری لازم بسته نشود.
+- ۹ ضروریات انتشار اول: POS/ثبت سفارش، محصولات/منو، کاربران/دسترسی، گزارش فروش/دریافت، موجودی پایه، بستن صندوق/مغایرت، backup/restore، نصب/تنظیمات، لایسنس.
+- Next Version: storefront/سفارش آنلاین، WooCommerce، کارت‌خوان، گزارش‌های پیشرفته.
+- بررسی مخزن نشان می‌دهد POS و سفارش دارای کد/UI و API پایه‌اند اما end-to-end پذیرش نشده‌اند؛ ماژول Reporting مستقل و UI گزارش فروش در ممیزی اولیه پیدا نشد؛ ابزار backup/restore و installer CLI وجود دارند اما پذیرش عملیاتی restore/نصب انجام نشده؛ ماژول اجرایی licensing/Central هنوز اثبات نشده است.
+- گام بعد: ممیزی قابلیت‌به‌قابلیت جریان POS (frontend → API → service → DB → payment/cash)، تعیین شکاف‌های دقیق و بسته‌بندی کار فاز ۲. فقط پس از شواهد واقعی، وضعیت هر بسته ارتقا یابد.
