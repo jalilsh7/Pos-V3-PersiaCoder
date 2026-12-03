@@ -1713,3 +1713,12 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - Next Version: storefront/سفارش آنلاین، WooCommerce، کارت‌خوان، گزارش‌های پیشرفته.
 - بررسی مخزن نشان می‌دهد POS و سفارش دارای کد/UI و API پایه‌اند اما end-to-end پذیرش نشده‌اند؛ ماژول Reporting مستقل و UI گزارش فروش در ممیزی اولیه پیدا نشد؛ ابزار backup/restore و installer CLI وجود دارند اما پذیرش عملیاتی restore/نصب انجام نشده؛ ماژول اجرایی licensing/Central هنوز اثبات نشده است.
 - گام بعد: ممیزی قابلیت‌به‌قابلیت جریان POS (frontend → API → service → DB → payment/cash)، تعیین شکاف‌های دقیق و بسته‌بندی کار فاز ۲. فقط پس از شواهد واقعی، وضعیت هر بسته ارتقا یابد.
+
+
+## POS audit — POS-AUDIT-2026-001 (2026-12-04)
+- PosWorkspace.tsx: catalog API, product detail/options/variants, cart, order create, receipt reload, cash-session selection, partial/full cash capture, and explicit accept-after-full-payment UI are present.
+- OrderService::create: server-side product/variant/option validation and price/tax calculation; creates draft/unpaid order and item snapshots; records status event/audit.
+- OrderPaymentService::captureCash: POS-only, branch-scoped, open-cash-session validation; prevents amount above due; records captured payment, payment event, cash expected balance, sale_in movement and audit; updates payment status.
+- OrderService::transition: requires fully paid POS order before accepted; calls OrderInventoryLifecycleService for stock reservation/consumption/release during status changes.
+- This is static source inspection only. No PHP lint, typecheck/build, DB integration, API runtime, browser/E2E or staging acceptance was run in this audit.
+- Phase 2 remains open. Next batch: trace cash-session close/reconciliation against captured payments and cash movements; inspect OrderInventoryLifecycleService edge cases; inspect tests/contracts for order/payment flows; then implement the highest-impact missing end-to-end behavior.
