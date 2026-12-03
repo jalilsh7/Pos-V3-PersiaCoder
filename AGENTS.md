@@ -67,3 +67,11 @@
 - A preview/mock screen is not a completed feature; connect it to real backend/database operations before marking it complete.
 - Defer low-impact abstractions, repetitive checks and over-engineering. Keep essential security, server-side authorization, financial/inventory integrity and phase-gate validation.
 - Report progress in terms of what an operator/customer can actually do, not only static assertions or documentation. See DEC-2026-013 in PROJECT_MEMORY_FA.md.
+
+
+## Release 1 scope override — owner decision 2026-12-04
+- Follow DEC-2026-018 in FINAL_PRODUCT_DECISIONS_FA.md as the current release-scope authority.
+- Release 1 essentials: POS/order entry; products/menu; users/permissions; sales and receipts reports; basic inventory; cash close/reconciliation; backup/restore; standard installation/settings; license activation/control.
+- Online ordering/storefront, WooCommerce, card-terminal integration, and advanced reports are Next Version, not Release 1 blockers. Preserve extension points, but do not prioritize their implementation over Release 1 essentials.
+- Older DEC-2026-008/013 statements remain historical architecture direction but are superseded for Release 1 prioritization by DEC-2026-018.
+- The 12-phase Release 1 execution map in ROADMAP_V3.md is the user-facing progress plan. Keep the detailed 16-phase technical roadmap as long-term architecture map; do not confuse their phase numbers.
