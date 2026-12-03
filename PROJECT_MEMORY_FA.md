@@ -1071,3 +1071,10 @@ Migration 023 دو جدول pos_sms_marketing_campaigns و pos_sms_marketing_cam
 - Added an automated route contract assertion for exact guard order and aligned cash payment/refund route contract tests.
 - Backend CI passed on commit `ed5f38a4` (PHP 8.2/8.3/8.4): https://github.com/jalilsh7/Pos-V3-PersiaCoder/actions/runs/46514041744
 - Full live browser/staging security verification remains pending.
+
+
+## DEC-2026-018 — محدوده قطعی انتشار تجاری اول (2026-12-04)
+- مرجع تصمیم کامل و معیار اولویت: FINAL_PRODUCT_DECISIONS_FA.md، تصمیم DEC-2026-018.
+- ۹ ضروریات Release 1: صندوق/ثبت سفارش؛ محصولات/منو؛ کاربران/سطح دسترسی؛ گزارش فروش/دریافت‌ها؛ موجودی پایه؛ بستن صندوق/مغایرت‌گیری؛ backup/restore؛ نصب/تنظیمات استاندارد؛ فعال‌سازی/کنترل لایسنس.
+- Next Version: سفارش آنلاین، WooCommerce، کارت‌خوان و گزارش‌های پیشرفته.
+- این تصمیم اولویت انتشار storefront در DEC-2026-008 و DEC-2026-013 را برای Release 1 به تعویق می‌اندازد؛ معماری قابل توسعه و هسته مشترک حفظ شود.
