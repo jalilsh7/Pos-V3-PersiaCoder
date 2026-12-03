@@ -1722,3 +1722,9 @@ KitchenBoard به‌روزرسانی خودکار ۱۵ ثانیه‌ای، جل�
 - OrderService::transition: requires fully paid POS order before accepted; calls OrderInventoryLifecycleService for stock reservation/consumption/release during status changes.
 - This is static source inspection only. No PHP lint, typecheck/build, DB integration, API runtime, browser/E2E or staging acceptance was run in this audit.
 - Phase 2 remains open. Next batch: trace cash-session close/reconciliation against captured payments and cash movements; inspect OrderInventoryLifecycleService edge cases; inspect tests/contracts for order/payment flows; then implement the highest-impact missing end-to-end behavior.
+
+
+## Cash close and inventory lifecycle audit addendum (2026-12-04)
+- Cash close compares counted cash with expected cash; zero variance closes directly, non-zero variance enters requires_review, and review closes the session after review. Source: CashRegisterService::closeSession/reviewSession.
+- OrderInventoryLifecycleService maps accepted → reserve, completed → consume, cancelled/rejected → release; source uses SQL DECIMAL arithmetic and a per-order reservation record.
+- Static inspection only; no tests were run. Next inspect route/test coverage and validate race/replay/low-stock/cancel/complete/reconciliation cases.
